@@ -2,50 +2,99 @@
 
 [![Tests](https://github.com/robnagy/party-coop-games/actions/workflows/tests.yml/badge.svg)](https://github.com/robnagy/party-coop-games/actions/workflows/tests.yml)
 
-Party games for phones on the same wifi. Run `node party-game.js`; there is nothing to install beyond Node.js 18.17.
+Five games for a room full of people. A laptop or TV shows the game, and everyone plays with their own phone. Players scan a code to join, so nobody has to install an app or make an account. Everything runs on the laptop, and the games work without an internet connection.
 
-## Where things are
+![The lobby on a laptop, with a code to scan and a list of games, next to a phone that has joined](docs/lobby.webp)
 
-- `party-game.js` lists the games.
-- `platform/` is everything the games share: players, phones, pausing, the TV, the lobby and the web server.
-- `games/<id>/` is one game. Its settings are in `config.js`.
-- `tests/` starts the real server and plays each game with scripted phones. Run them with `npm test`; GitHub runs them on every push to `main` and on pull requests.
+## Start playing
 
-Files in a `server` folder stay on the laptop. Everything else can also be loaded by the browser.
+You need a laptop with [Node.js](https://nodejs.org) 18.17 or newer, and phones on the same wifi.
 
-## Adding a game
+```bash
+git clone https://github.com/robnagy/party-coop-games.git
+cd party-coop-games
+node party-game.js
+```
 
-Make `games/<id>/` (lowercase letters only) with these files, then add the server module to `party-game.js`.
+1. The main screen opens in your browser. If it doesn't, go to `http://localhost:3000/host`.
+2. Everyone scans the code with their phone and types a name.
+3. Pick a game on the laptop.
 
-| File | What it does |
-| --- | --- |
-| `game.js` | The `id`, the `phases` and the `menu` entries for the lobby |
-| `server/index.js` | The rules, and what each screen may see |
-| `browser/host.js` | The game's part of the main screen |
-| `browser/phone.js` | The game's part of the phone |
-| `browser/host.html`, `host.css`, `phone.css`, `shared.css` | Optional markup and styles |
+Press Ctrl+C in the terminal to stop. There are no packages to install.
 
-Each phase can have these flags:
+## The games
 
-- `pausable`: the game can be paused.
-- `live`: the action is worked out on the main screen. It uses the shared canvas, and it can't move to another screen.
-- `over`: the game has ended, so another one can start.
-- `stoppable`: the main screen may go straight back to the lobby.
+<table>
+<tr>
+<td width="50%" valign="top">
+<img src="docs/spaceship.webp" alt="A spaceship among rocks, and a phone with one big Laser button">
 
-### Server module
+**Spaceship** · 1 to 7 players, more can share jobs
 
-It exports `{ ...game, start(which), hostView(), phoneView(player) }`. The two views arrive in the browser as `state[id]`. Whatever `newPlayer()` returns is kept as `player[id]`.
+Fly one ship together. Each phone controls one or more parts, such as the engine or the laser, and the jobs keep swapping. If the ship is wrecked, everyone taps to save it.
+</td>
+<td width="50%" valign="top">
+<img src="docs/dodge-duel.webp" alt="Two runners on a split screen, and a phone with Jump, Duck and Shoot buttons">
 
-Optional: `stop`, `again`, `newPlayer`, `hostPlayer`, `onLeave`, `onRename`, `onPause`, `onHold`, `onStar`, `phoneActions`, `hostActions`, `blockedByPause`.
+**Dodge duel** · 1 or 2 players, others take turns
 
-`platform/server/api.js` lists what a game may use from the platform.
+Jump, duck and shoot in a split-screen race. The last one standing wins.
+</td>
+</tr>
+<tr>
+<td width="50%" valign="top">
+<img src="docs/poker.webp" alt="A poker table, and a phone showing one player's own cards">
 
-### Browser modules
+**Poker** · 2 to 10 players
 
-`host.js` exports `{ ...game, title(state), status(state, timeLeft) }`.
-Optional: `bodyClass`, `cards`, `nextButton`, `secondButton`, `stopButton`, `endButton`, `people`, `rank`, `personTags`, `update`, `message`, `frame`, `beat`, `pausedNow`, `goAway`.
+Texas hold 'em with play chips. Your cards stay secret on your phone.
+</td>
+<td width="50%" valign="top">
+<img src="docs/write-and-vote.webp" alt="A prompt with four answers, and a phone asking for a vote">
 
-`phone.js` exports `{ ...game, draw(state) }`.
-Optional: `key` (redraw only when this changes), `header`, `bodyClass`, `mainClass`, `drawAll`.
+**Write and vote** · 3 to 60 players
 
-`games/prompts` is the simplest example. `games/run` shows a live game.
+Everyone writes a funny answer to the same prompt, then votes for the best.
+</td>
+</tr>
+<tr>
+<td width="50%" valign="top">
+<img src="docs/feed-the-monster.webp" alt="A monster asking for three apples, and a phone with an apple and a banana">
+
+**Feed the monster** · 1 to 6 players, more can share foods
+
+Counting and colours for a child of about 3, with grown-ups helping.
+</td>
+<td width="50%" valign="top">
+
+No phones around? **Spaceship practice** uses the laptop's keyboard: arrow keys to fly, Space for the laser, S for the shield and A for the magnet.
+
+Young children can join as a **little helper**. They get one big star to tap, and they can feed the monster.
+</td>
+</tr>
+</table>
+
+## Play on a TV
+
+1. Connect the TV to the same wifi and open its web browser.
+2. Go to the address shown under **Play on a TV** on the laptop.
+3. The TV shows a number. Allow it on the laptop, and the game moves to the TV.
+
+Keep the laptop on, because it still runs the game.
+
+## If a phone can't join
+
+- Check that the phone is on the same wifi as the laptop. Guest wifi often stops devices from reaching each other.
+- Click **Not loading? Try another address** under the code, if it's there.
+- Allow Node.js through the laptop's firewall if it asks.
+- If port 3000 is busy, choose another one: `PORT=3001 node party-game.js` on Mac and Linux.
+
+## Change the rules
+
+Each game's settings are in `games/<id>/config.js`, such as the number of rounds, the poker chips or how many hits the ship can take. Restart the game after a change.
+
+To fix something or add a game of your own, see [CONTRIBUTING.md](CONTRIBUTING.md).
+
+## Licence
+
+[MIT](LICENSE)
