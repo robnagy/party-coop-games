@@ -91,7 +91,7 @@ function tableView() {
   if (!h) return { ...base, board: [], pot: 0, seats: [], out };
   const open = h.showdown || (h.runout && !h.done && alive(h).length > 1);
   const winner = h.showdown ? h.seats.filter((s) => s.won).sort((a, b) => compareScores(b.best.score, a.best.score))[0] : null;
-  return { ...base, board: h.board, pot: h.done ? h.pot : potOf(h), move: h.moves, lit: winner ? winner.best.cards : null,
+  return { ...base, board: h.board, pot: h.done ? h.pot : potOf(h), move: h.moves, lit: winner ? winner.best.made : [],
     out,
     seats: h.seats.filter((s) => !s.player.poker.gone || s.total).map((s) => ({ name: s.player.name, place: table.order.indexOf(s.player), chips: s.chips, bet: h.done ? 0 : s.bet, folded: s.folded, last: s.last, won: s.won,
       dealer: h.seats.indexOf(s) === h.button, turn: h.seats.indexOf(s) === h.turn, cards: (open && !s.folded) || s.shown ? s.cards : null,
@@ -104,7 +104,7 @@ function pokerHandView(p) {
   if (flow.phase === 'pokerover') { const i = table.final.findIndex((x) => x.key === p.key); return { over: true, place: i + 1, chips: i < 0 ? 0 : table.final[i].chips, winner: table.final[0] ? nameOf(table.final[0].key) : '' }; }
   const h = table.hand, s = h && h.seats.find((x) => x.player === p), mine = !!s && h.turn >= 0 && h.seats[h.turn] === s;
   const best = s && !s.folded ? bestHand([...s.cards, ...h.board]) : null;
-  return { stage: table.stage, playing: !!s, seat: table.order.includes(p), chips: p.poker.chips, cards: s ? s.cards : [], folded: !!s && s.folded, best: best ? best.name : '', used: best && h.board.length ? best.cards : [],
+  return { stage: table.stage, playing: !!s, seat: table.order.includes(p), chips: p.poker.chips, cards: s ? s.cards : [], folded: !!s && s.folded, best: best ? best.name : '', made: best ? best.made : [],
     board: h ? h.board : [], pot: h ? (h.done ? h.pot : potOf(h)) : 0, bet: s ? s.bet : 0, won: s ? s.won : 0, lines: table.stage === 'result' ? table.lines : [],
     canShow: mayShow(s, h), shown: !!s && !!s.shown, mine, move: h ? h.moves : 0, turn: h && h.turn >= 0 ? h.seats[h.turn].player.name : '', small: blindsNow(), options: mine ? options(h) : null,
     rebuy: table.order.includes(p) && !p.poker.chips && p.poker.rebuys < REBUYS && (!s || h.done) };

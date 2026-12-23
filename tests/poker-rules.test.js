@@ -140,3 +140,13 @@ test('no chips appear or disappear in 500 random hands', () => {
     assert.ok(chipsOf(hand).every((c) => c >= 0));
   }
 });
+
+test('made holds the cards that name the hand, not the ones that break ties', () => {
+  const made = (text) => bestHand(text.split(' ')).made.sort().join(' ');
+  assert.equal(made('6d Qc Kd Ks 6s 2h 5c'), '6d 6s Kd Ks');
+  assert.equal(made('Ah Ad'), 'Ad Ah');
+  assert.equal(made('9h 9d 9s 9c Kd 2h 5c'), '9c 9d 9h 9s');
+  assert.equal(made('9h 9d 9s Kc Kd 2h 5c'), '9d 9h 9s Kc Kd');
+  assert.equal(made('9h 8d 7s 6c 5d 5h Ac'), bestHand('9h 8d 7s 6c 5d 5h Ac'.split(' ')).cards.sort().join(' '));
+  assert.equal(made('Ah Qd 9s 6c 4d 3h 2c'), '');
+});

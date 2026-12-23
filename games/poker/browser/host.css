@@ -14,3 +14,4 @@
 #seatstop .bet { top:calc(100% + 6px); left:50%; transform:translateX(-50%); } #seatsbottom .bet { bottom:calc(100% + 6px); left:50%; transform:translateX(-50%); }
 #seatsleft .bet,#seatsright .bet { flex-direction:column; top:50%; transform:translateY(-50%); } #seatsleft .bet { left:calc(100% + 8px); } #seatsright .bet { right:calc(100% + 8px); }
 #withbets { opacity:.85; } #withbets:empty { display:none; }
+.seat.won .pc.lit { outline:3px solid var(--ink); }

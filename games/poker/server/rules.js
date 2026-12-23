@@ -42,6 +42,11 @@ function handName(s) {
   if (s[0] === 1) return `Pair of ${rankPlural(s[1])}`;
   return `${rankName(s[1])[0].toUpperCase()}${rankName(s[1]).slice(1)} high`;
 }
+// The cards that give the hand its name, without the ones that only break ties.
+function madeCards(score, cards) {
+  if ([4, 5, 6, 8].includes(score[0])) return cards;
+  return cards.filter((c) => cards.some((other) => other !== c && other[0] === c[0]));
+}
 function bestHand(cards) {
   let best = null;
   const tryIt = (five) => { const score = scoreCards(five); if (!best || compareScores(score, best.score) > 0) best = { score, cards: five }; };
@@ -50,7 +55,7 @@ function bestHand(cards) {
     for (let i = from; i < cards.length; i++) choose(i + 1, [...five, cards[i]]);
   };
   choose(0, []);
-  return { ...best, name: handName(best.score) };
+  return { ...best, name: handName(best.score), made: madeCards(best.score, best.cards) };
 }
 
 const canAct = (s) => !s.folded && s.chips > 0;

@@ -7,3 +7,4 @@
 .moves input[type=range] { padding:0; border:0; background:none; height:36px; accent-color:var(--sun); } .felt .soft { min-height:44px; font-size:16px; } .felt .error { color:#ffd0c9; min-height:0; }
 .felt details { font-size:16px; } .felt summary { padding:8px 0; cursor:pointer; } .felt ol { margin:0; padding-left:24px; }
 .facts .chips { --chip:24px; margin-top:4px; }
+.cards .pc.lit { outline-width:3px; }

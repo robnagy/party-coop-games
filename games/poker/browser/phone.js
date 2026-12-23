@@ -6,7 +6,7 @@ import { chipPiles } from './chips.js';
 import game from '../game.js';
 
 let betAt = -1, bet = 0, hideCards = false, rankOpen = false, myTurn = -1;
-function row(cards, name, used) { const d = el('div', null, { className:'cards ' + name }); d.append(...cards.map((c) => cardEl(c, used && used.length && !used.includes(c) ? 'dim' : ''))); return d; }
+function row(cards, name, made) { const d = el('div', null, { className:'cards ' + name }); d.append(...cards.map((c) => cardEl(c, made.includes(c) ? 'lit' : ''))); return d; }
 function pokerMoves(k) {
   const o = k.options, box = el('div', null, { className:'moves' }), error = errorLine();
   const send = async (move, amount) => {
@@ -42,12 +42,12 @@ function renderPoker(s) {
     else main.append(el('p', k.seat && !k.chips ? 'Thanks for playing. You can follow along on the big screen.'  : k.stage === 'start' && k.seat ? 'You start with ' + num(k.chips) + ' chips. Your cards are on their way.' : 'You join when the next cards are dealt.'));
     return;
   }
-  const done = k.stage === 'result';
+  const done = k.stage === 'result', made = hideCards ? [] : k.made;
   main.append(el('h1', k.mine ? 'Your turn' : done ? (k.won ? 'You win ' + num(k.won) + '!' : k.lines[0]) : k.folded ? 'You folded' : k.turn ? 'Waiting for ' + k.turn : 'Dealing'));
-  if (k.board.length) main.append(row(k.board, 'board', hideCards ? [] : k.used));
+  if (k.board.length) main.append(row(k.board, 'board', made));
   const own = el('div', null, { className:'own' }), side = el('div');
   side.append(el('p', hideCards ? 'Cards hidden' : k.folded ? '' : k.best, { className:'best' }), el('button', hideCards ? 'Show my cards' : 'Hide my cards', { className:'soft', onclick:() => { hideCards = !hideCards; again(); } }));
-  own.append(row(hideCards ? [null, null] : k.cards, 'mine' + (k.folded ? ' folded' : ''), []), side); main.append(own);
+  own.append(row(hideCards ? [null, null] : k.cards, 'mine' + (k.folded ? ' folded' : ''), made), side); main.append(own);
   const facts = el('div', null, { className:'facts' });
   for (const [label, v] of [['Your chips', k.chips], ['Pot', k.pot], ['Your bet', k.bet]]) { const d = el('div'); d.append(el('small', label), el('b', num(v)), chipPiles(v)); facts.append(d); }
   main.append(facts);

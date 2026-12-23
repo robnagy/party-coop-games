@@ -67,7 +67,7 @@ function drawSeat(k, x, bet) {
   const d = el('div', '', 'seat' + (x.turn ? ' turn' : '') + (x.folded || !(inHand || opening) ? ' fold' : '') + (x.won ? ' won' : '')); d.dataset.place = x.place; d.append(who);
   who.append(el('span', x.name)); if (x.dealer) who.append(el('i', 'Dealer'));
   if (!inHand && !opening) { d.append(el('p', x.chips ? 'In the next hand' : 'Out of chips')); return { d }; }
-  const hand = el('div', '', 'hand'), pile = chipPiles(x.chips), lit = (c) => c && x.won && k.lit?.includes(c) ? 'lit' : '';
+  const hand = el('div', '', 'hand'), pile = chipPiles(x.chips), lit = (c) => c && x.won && k.lit.includes(c) ? 'lit' : '';
   hand.append(...(x.folded || opening ? [] : x.cards || [null, null]).map((c) => cardEl(c, lit(c))), pile);
   d.append(el('p', num(x.chips) + ' chips'), hand, el('p', x.hand || x.last));
   if (!bet) return { d, pile };
@@ -86,7 +86,7 @@ function update(s) {
   // The hand can end with bets still in front of the players, when everyone else folds.
   const leftOver = change && !waiting ? shownBets.map((b) => ({ ...b, place:b.pile.getBoundingClientRect() })) : [];
   if (change && !opening) playSounds(k, change, leftOver.length ? .55 : 0);
-  $('board').replaceChildren(...[0, 1, 2, 3, 4].map((i) => k.board[i] ? cardEl(k.board[i], k.lit ? k.lit.includes(k.board[i]) ? 'lit' : 'dim' : '') : el('div', '', 'pc empty')));
+  $('board').replaceChildren(...[0, 1, 2, 3, 4].map((i) => k.board[i] ? cardEl(k.board[i], k.lit.includes(k.board[i]) ? 'lit' : '') : el('div', '', 'pc empty')));
   showPot(k.pot, waiting);
   // Once the hand is over, the pot's chips are in the winners' piles.
   $('potchips').replaceChildren(chipPiles(k.stage === 'result' ? 0 : k.pot - waiting));
