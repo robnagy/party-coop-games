@@ -1,6 +1,6 @@
 # Party games
 
-Party games for phones on the same wifi. Run `node party-game.js`; there is nothing to install beyond Node.js 18.
+Party games for phones on the same wifi. Run `node party-game.js`; there is nothing to install beyond Node.js 18.17.
 
 ## Where things are
 

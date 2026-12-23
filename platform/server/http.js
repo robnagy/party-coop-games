@@ -2,7 +2,7 @@ import http from 'node:http';
 import { PORT } from '../config.js';
 import { connectPhone, hasHostAction, hasPhoneAction, hostAction, phoneAction } from './actions.js';
 import { checkAsk, isActive, openScreen, screenOf, tvActions } from './screens.js';
-import { page, script, tvPage } from './pages.js';
+import { VERSION, page, script, tvPage } from './pages.js';
 import { urls } from './network.js';
 import qrcode from './qr.js';
 
@@ -26,7 +26,7 @@ function reply(res, status, body, type = 'application/json') {
 }
 function openStream(res) {
   res.writeHead(200, { 'Content-Type': 'text/event-stream', 'Cache-Control': 'no-store', Connection: 'keep-alive' });
-  res.write('retry: 1000\n\n');
+  res.write(`retry: 1000\nevent: version\ndata: ${VERSION}\n\n`);
   const beat = setInterval(() => res.write(': still here\n\n'), 10000);
   res.on('close', () => clearInterval(beat));
 }

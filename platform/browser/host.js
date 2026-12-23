@@ -5,6 +5,7 @@ import { TV, crewHere, endsAt, post, setState, state } from './session.js';
 import { beep, hush } from './sound.js';
 import { cv, takeResized } from './canvas.js';
 import { askState, openTvHelp, showAway, useRemote } from './tv.js';
+import { reloadIfChanged } from './version.js';
 import { LOBBY, indexPhases } from '../phases.js';
 
 let games = [], phases = indexPhases([]), address = 0, drawn = -1;
@@ -125,6 +126,7 @@ export function start(list) {
   games = list; phases = indexPhases(games);
   requestAnimationFrame(frame); setInterval(beat, 100);
   const stream = new EventSource('/host/events');
+  reloadIfChanged(stream);
   stream.onmessage = (e) => {
     const data = JSON.parse(e.data);
     if (data.ask !== undefined) { askState(data.ask); return; }

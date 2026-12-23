@@ -4,6 +4,7 @@ import { id, post, setId } from './link.js';
 import { buzz, flash } from './effects.js';
 import { forgetHeld, letGo } from './pad.js';
 import { starButton } from './helper.js';
+import { reloadIfChanged } from './version.js';
 import { LOBBY, indexPhases } from '../phases.js';
 
 export const main = $('main');
@@ -12,6 +13,7 @@ let phases = indexPhases([]), paused = false, stream, shown = '', endsAt = 0, cl
 function connect() {
   if (stream) stream.close();
   stream = new EventSource('/events?id=' + encodeURIComponent(id || ''));
+  reloadIfChanged(stream);
   stream.onmessage = (e) => {
     $('offline').hidden = true;
     const data = JSON.parse(e.data);

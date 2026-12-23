@@ -1,4 +1,5 @@
 // Puts the pages together: the platform's own page, plus each game's styles, markup and script.
+import crypto from 'node:crypto';
 import fs from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { games } from './state.js';
@@ -6,6 +7,11 @@ import { games } from './state.js';
 const ROOT = fileURLToPath(new URL('../../', import.meta.url));
 const read = (file) => fs.readFileSync(ROOT + file, 'utf8');
 const readIfThere = (file) => (fs.existsSync(ROOT + file) ? read(file) : '');
+
+// Changes whenever any file of the platform or a game does.
+export const VERSION = ['platform', 'games'].flatMap((dir) => fs.readdirSync(ROOT + dir, { recursive: true }).sort().map((file) => `${dir}/${file}`))
+  .filter((file) => /\.(js|css|html)$/.test(file))
+  .reduce((hash, file) => hash.update(file).update(read(file)), crypto.createHash('sha256')).digest('hex').slice(0, 12);
 
 // kind is "host" or "phone". Of a game's files only <kind>.js has to exist.
 export function page(kind) {
