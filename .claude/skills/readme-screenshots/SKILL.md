@@ -11,7 +11,7 @@ Each picture in `docs/` shows a main screen with a phone in front, both from a r
 node .claude/skills/readme-screenshots/take.mjs poker
 ```
 
-Leave the names out to take all six, which takes about 40 seconds. The names are the file names in `docs/`.
+Leave the names out to take them all, which takes about 40 seconds. The names are the file names in `docs/`.
 
 It takes the pictures from the last commit. Add `--from working` to include changes that aren't committed.
 
@@ -19,7 +19,7 @@ It takes the pictures from the last commit. Add `--from working` to include chan
 
 1. Take the pictures. The script prints the folder they are in. It never writes to `docs/`.
 2. Look at every picture before you use it. Check for cut-off text, pop-ups, and anything half drawn.
-3. `spaceship` and `dodge-duel` come out as eight numbered pictures, because every flight and race is different. Choose one where the ship or runners are in clear view and something is happening.
+3. Live games come out as several numbered pictures, because they are different every time. Choose one where the players are in clear view and something is happening.
 4. Copy the ones you want over the files in `docs/`, without the number.
 5. If what a picture shows has changed, update its `alt` text in `README.md`.
 
@@ -38,6 +38,6 @@ Don't use the normal Chrome app instead. On a managed computer it can ask to bec
 
 ## Adding a game
 
-Add an entry to `games` in `take.mjs`: a background colour, and a function that plays up to a good moment and returns `[await p.both()]`. Wait for a state with `until`, not for a fixed time, so a slower animation doesn't spoil the picture. Then add the picture to the table in `README.md`.
+Add `games/<id>/testing/picture.mjs`, which exports the picture's `name`, a `background` colour and `play`. `play` gets the helpers from `take.mjs`, plays up to a good moment and returns `[await p.both()]`. `games/prompts/testing/picture.mjs` is a short example. Wait for a state with `until`, not for a fixed time, so a slower animation doesn't spoil the picture. Then add the picture to the table in `README.md`.
 
-If the script says that a file "no longer contains" something, the line it changes in its copy of the game was edited. Update the `change(...)` call to match.
+If the script says that a file "no longer contains" something, the line it changes in its copy of the project was edited. Update that line in the game's `changes`, or in `take.mjs` for the address.

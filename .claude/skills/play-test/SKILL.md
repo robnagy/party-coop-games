@@ -7,6 +7,8 @@ description: Play the games in a real browser to check a change or reproduce a b
 
 `npm test` checks the rules and the server with scripted phones. It never opens the pages, so check changes to buttons, drawing or styles in a browser as well.
 
+Read `games/<id>/testing/notes.md` for the game you are testing, if it has one. It lists shortcuts and things that look like bugs in that game only.
+
 ## Start a separate copy
 
 The user may be playing on port 3000. Leave that server alone, and stop only what you started.
@@ -28,13 +30,10 @@ PORT=3190 NO_OPEN=1 node party-game.js
 - **A game button ignores `click()`.** The big buttons on the phone listen for `pointerdown` and `pointerup`.
 - **A held button lets go.** Phones repeat what they hold, and the server lets go after 0.9 seconds of silence.
 - **"Again" does nothing.** It is locked for about 3 seconds after a game ends.
-- **Poker chips or cards hang in mid-air.** A hidden browser pane draws only a few frames a second. Replacing `requestAnimationFrame` doesn't help, because the browser runs these movements itself. Wait a few seconds and check that `#flying` on the main screen is empty. During the opening, the dealt cards stay there until the first hand starts.
 
 ## Reach a moment quickly
 
-- To wreck the ship, send `POST /host/rescue` with `{ "flight": n }`, where `n` is `ship.flight` in the main screen's state. This skips the crash itself, so to test that too, set `HULL` to 1 in a copy of the project.
-- To end a flight or a race, send `POST /host/over` or `POST /host/raceover`. `tests/ship.test.js` and `tests/run.test.js` show what to send.
-- To skip the poker opening, which takes 5.5 seconds, send `POST /host/pokernext` with `{ "stage": "start" }`.
+The tests in `tests/` show what to send to start, skip or end each game.
 
 Change settings only in a copy, never in the user's files.
 
@@ -53,5 +52,6 @@ Change settings only in a copy, never in the user's files.
 
 - Say what you saw happen, not only that there were no errors. If the moment you were waiting for never came, the check proved nothing: run it again.
 - Add a test to `tests/` if scripted phones can catch the bug. Break the fix once and make sure the test fails.
+- If you learned something that helps to test one game, add it to that game's `testing/notes.md`. Add it here only if it applies to every game.
 - Stop your server and close your pages.
 - Say what you didn't check, such as sound, a real phone or a real TV.

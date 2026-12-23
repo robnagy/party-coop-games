@@ -1,5 +1,6 @@
 // Plays each game with scripted phones and makes the README pictures: a main screen with a phone in front.
-// Usage: node take.mjs [--from <commit> | --from working] [lobby spaceship dodge-duel poker write-and-vote feed-the-monster]
+// Usage: node take.mjs [--from <commit> | --from working] [names]
+// Each game says how to reach a good moment in games/<id>/testing/picture.mjs.
 // The pictures go to a new temporary folder. Needs Node.js 22 and chrome-headless-shell.
 import { execFileSync, spawn } from 'node:child_process';
 import fs from 'node:fs';
@@ -27,7 +28,15 @@ function findBrowser() {
   return found.sort((a, b) => fs.statSync(b).mtimeMs - fs.statSync(a).mtimeMs)[0];
 }
 
-// The pictures are public, so the copy shows a made-up address. The prompt is fixed, because the answers below belong to it.
+const recipes = [];
+for (const id of fs.readdirSync(path.join(ROOT, 'games')).sort()) {
+  const file = path.join(ROOT, 'games', id, 'testing/picture.mjs');
+  if (fs.existsSync(file)) recipes.push((await import(pathToFileURL(file))).default);
+}
+const names = args.length ? args : ['lobby', ...recipes.map((r) => r.name)];
+for (const name of names) if (name !== 'lobby' && !recipes.some((r) => r.name === name)) throw new Error(`There is no picture called "${name}". Choose from: lobby, ${recipes.map((r) => r.name).join(', ')}.`);
+
+// The pictures are public, so the copy shows a made-up address.
 const work = fs.mkdtempSync(path.join(os.tmpdir(), 'party-shots-')), app = path.join(work, 'app'), out = path.join(work, 'pictures');
 fs.mkdirSync(app); fs.mkdirSync(out);
 if (from === 'working') for (const name of ['party-game.js', 'package.json', 'platform', 'games', 'tests']) fs.cpSync(path.join(ROOT, name), path.join(app, name), { recursive: true });
@@ -38,9 +47,8 @@ function change(file, before, after) {
   fs.writeFileSync(full, code.replace(before, () => after));
 }
 change('platform/server/network.js', 'export const urls = findUrls();', "export const urls = ['http://192.168.1.20:3000'];");
-change('games/prompts/server/index.js', 'deck = shuffle(PROMPTS)', "deck = ['The least useful superpower']");
+for (const recipe of recipes) if (names.includes(recipe.name)) for (const edit of recipe.changes || []) change(...edit);
 const { startServer } = await import(pathToFileURL(path.join(app, 'tests/play.js')));
-const { FOODS } = await import(pathToFileURL(path.join(app, 'games/monster/foods.js')));
 
 // ----- The browser -----
 const chrome = spawn(findBrowser(), ['--remote-debugging-port=0', `--user-data-dir=${path.join(work, 'profile')}`, '--hide-scrollbars', '--mute-audio', 'about:blank']);
@@ -103,121 +111,7 @@ async function frames({ main }, phone, count, gap) {
   return list;
 }
 
-const games = {
-  lobby: ['#cfe0dc', async () => [await (await party(['Leo', 'Zara', 'Sam', 'Noor', 'Finn'])).both()]],
-  spaceship: ['#26365c', async () => {
-    const p = await party(['Leo', 'Zara', 'Sam']);
-    await p.start('ship');
-    let seq = 0;
-    const loop = setInterval(() => {
-      seq += 1;
-      for (const o of p.others) o.post('hold', { seq, held: o.state.jobs.filter((j) => j === 'laser' || j === 'shield' || (j === 'thrust' && seq % 6 < 2) || (j === 'left' && seq % 9 < 1)) }).catch(() => {});
-    }, 200);
-    await wait(8200);
-    const list = await frames(p, await p.phone.shot(), 8, 2200);
-    clearInterval(loop);
-    return list;
-  }],
-  'dodge-duel': ['#f3c98d', async () => {
-    const p = await party(['Leo']);
-    await p.start('run');
-    await wait(7500);
-    const phone = await p.phone.shot(), presses = { jump: 0, shoot: 0 };
-    let seq = 0;
-    const loop = setInterval(() => {
-      seq += 1; if (seq % 4 === 0) presses.jump += 1; if (seq % 3 === 0) presses.shoot += 1;
-      p.others[0].post('hold', { seq, held: [], presses }).catch(() => {});
-      if (seq % 5 === 0) tap(p.phone, 'Jump').catch(() => {});
-    }, 220);
-    const list = await frames(p, phone, 8, 1100);
-    clearInterval(loop);
-    return list;
-  }],
-  // Leo bets on the first three cards, Noor raises, and the picture is Mia's turn. It starts again until Mia's hand uses a card
-  // on the table and one of their own, so the phone outlines both.
-  poker: ['#0b3f34', async () => {
-    const p = await party(['Leo', 'Zara', 'Sam', 'Noor']);
-    await p.start('poker');
-    return until(async () => {
-      const now = p.state().poker, turn = now?.stage === 'play' && now.seats.find((s) => s.turn);
-      if (now?.stage === 'start') await p.host('pokernext', { stage: 'start' });
-      if (!turn) return null;
-      if (turn.name === 'Mia') {
-        if (now.board.length < 3) { if (!await tap(p.phone, 'Check')) await tap(p.phone, 'Call'); return null; }
-        await wait(900);
-        if (await p.phone.run(`!!document.querySelector('.board .lit') && !!document.querySelector('.mine .lit')`)) return [await p.both()];
-        await p.host('pokerstop'); await p.start('poker');
-        return null;
-      }
-      const other = p.others.find((o) => o.state.name === turn.name), { options, move } = other.state.poker;
-      const amount = now.board.length === 3 && { Leo: 40, Noor: 120 }[turn.name];
-      if (options) await other.post('poker', { move: amount ? 'raise' : options.owed ? 'call' : 'check', amount, turn: move });
-      return null;
-    }, "a good hand for Mia in poker");
-  }],
-  'write-and-vote': ['#f0d9a4', async () => {
-    const p = await party(['Leo', 'Zara', 'Sam']);
-    await p.start('prompts');
-    await wait(600);
-    await p.phone.run(`document.querySelector('main textarea, main input').value = 'Always knowing what time it is in Belgium'; document.querySelector('main form button').click()`);
-    const answers = ['Turning invisible, but only when nobody is looking', 'Talking to furniture, but only in Latin', 'Flying at walking speed, two inches off the ground'];
-    for (const [i, o] of p.others.entries()) await o.post('answer', { turn: o.state.prompts.turn, text: answers[i] });
-    await until(() => p.state().phase === 'vote', 'the vote');
-    await wait(700);
-    return [await p.both()];
-  }],
-  // Skips drawings until Mia can choose "snowman", then draws one with her phone's own buttons.
-  'draw-and-guess': ['#c9d8f0', async () => {
-    const p = await party(['Leo', 'Zara', 'Sam', 'Noor']);
-    await p.start('sketch');
-    await until(async () => {
-      for (let i = 0; i < 10; i++) {
-        const { phase, sketch } = p.state();
-        if (phase === 'sketchover') await p.start('sketch');
-        else if (phase === 'choose' && sketch.drawer === 'Mia' && await tap(p.phone, 'snowman')) return true;
-        else if (sketch) await p.host('sketchnext', { n: sketch.n, phase });
-        await wait(15);
-      }
-      return false;
-    }, 'the word snowman');
-    await until(() => p.state().phase === 'sketch', 'the drawing');
-    const circle = (x, y, r) => Array.from({ length: 41 }, (_, i) => [x + r * Math.sin(i * Math.PI / 20), y - r * Math.cos(i * Math.PI / 20)]);
-    // Each line is a colour, a size and its points.
-    const lines = [[5, 2, [[0, .95], [1, .95]]], [0, 1, circle(.5, .7, .21)], [0, 1, circle(.5, .37, .13)], [0, 2, [[.42, .2], [.58, .2]]], [0, 2, [[.44, .13], [.56, .13]]], [0, 1, [[.36, .24], [.64, .24]]],
-      [0, 1, [[.45, .34], [.45, .34]]], [0, 1, [[.55, .34], [.55, .34]]], [2, 1, [[.5, .39], [.61, .41]]], [7, 1, [[.31, .62], [.12, .48]]], [7, 1, [[.69, .62], [.88, .46]]], [1, 2, [[.41, .5], [.59, .5]]],
-      [0, 1, [[.5, .64], [.5, .64]]], [0, 1, [[.5, .74], [.5, .74]]]];
-    await p.phone.run(`(() => {
-      const canvas = document.querySelector('canvas'), box = canvas.getBoundingClientRect(), buttons = document.querySelectorAll('.pens button');
-      const send = (type, [x, y]) => canvas.dispatchEvent(new PointerEvent(type, { pointerId: 1, clientX: box.x + x * box.width, clientY: box.y + y * box.height }));
-      for (const [color, size, points] of ${JSON.stringify(lines)}) {
-        buttons[color].click(); buttons[10 + size].click();
-        send('pointerdown', points[0]); for (const at of points) send('pointermove', at); send('pointerup', points.at(-1));
-      }
-    })()`);
-    const { n } = p.state().sketch;
-    for (const [i, text] of ['ghost', 'a penguin', 'snoman', 'snowman'].entries()) await p.others[i].post('guess', { n, text });
-    await until(() => p.state().sketch.guesses.length === 4, 'the guesses');
-    await wait(900);
-    return [await p.both()];
-  }],
-  // The fourth order is for three things. The picture is just after the first bite.
-  'feed-the-monster': ['#f4c9b4', async () => {
-    const p = await party(['Leo', 'Zara']);
-    await p.start('monster');
-    await until(async () => {
-      const { monster } = p.state();
-      if (!monster?.order) return false;
-      const [part] = monster.order.parts, fits = (f) => (!part.kind || FOODS[f].kind === part.kind) && (!part.color || FOODS[f].color === part.color);
-      const food = Object.keys(FOODS).find(fits), owner = p.others.find((o) => o.state.monster?.foods.includes(food));
-      if (monster.n === 4) await wait(1500);
-      if (owner) await owner.post('feed', { food });
-      else await p.phone.run(`fetch('/api/feed', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ id: localStorage.getItem('party-id'), food: '${food}' }) }).then((r) => r.ok)`);
-      await wait(900);
-      return monster.n === 4;
-    }, 'the fourth order');
-    return [await p.both()];
-  }],
-};
+const lobby = { name: 'lobby', background: '#cfe0dc', play: async () => [await (await party(['Leo', 'Zara', 'Sam', 'Noor', 'Finn'])).both()] };
 
 async function save(name, background, { main, phone }) {
   const file = path.join(work, `${name}.html`);
@@ -231,10 +125,8 @@ async function save(name, background, { main, phone }) {
 
 let failed = false;
 try {
-  const names = args.length ? args : Object.keys(games);
-  for (const name of names) if (!games[name]) throw new Error(`There is no picture called "${name}". Choose from: ${Object.keys(games).join(', ')}.`);
   const results = await Promise.allSettled(names.map(async (name) => {
-    const [background, play] = games[name], list = await play();
+    const { background, play } = [lobby, ...recipes].find((r) => r.name === name), list = await play({ party, tap, until, wait, frames });
     for (const [i, picture] of list.entries()) await save(list.length > 1 ? `${name}-${i + 1}` : name, background, picture);
   }));
   results.forEach((r, i) => { if (r.status === 'rejected') { failed = true; console.error(`${names[i]}: ${r.reason.message}`); } });

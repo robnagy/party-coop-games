@@ -26,6 +26,8 @@ Make `games/<id>/` (lowercase letters only) with these files, then add the serve
 | `browser/host.js` | The game's part of the main screen |
 | `browser/phone.js` | The game's part of the phone |
 | `browser/host.html`, `host.css`, `phone.css`, `shared.css` | Optional markup and styles |
+| `testing/picture.mjs` | How to reach a good moment for the README picture |
+| `testing/notes.md` | Optional tips for testing this game in a browser |
 
 Each phase can have these flags:
 
