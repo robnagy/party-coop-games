@@ -1,5 +1,7 @@
 # Party games
 
+[![Tests](https://github.com/robnagy/party-coop-games/actions/workflows/tests.yml/badge.svg)](https://github.com/robnagy/party-coop-games/actions/workflows/tests.yml)
+
 Party games for phones on the same wifi. Run `node party-game.js`; there is nothing to install beyond Node.js 18.17.
 
 ## Where things are
@@ -7,6 +9,7 @@ Party games for phones on the same wifi. Run `node party-game.js`; there is noth
 - `party-game.js` lists the games.
 - `platform/` is everything the games share: players, phones, pausing, the TV, the lobby and the web server.
 - `games/<id>/` is one game. Its settings are in `config.js`.
+- `tests/` starts the real server and plays each game with scripted phones. Run them with `npm test`; GitHub runs them on every push to `main` and on pull requests.
 
 Files in a `server` folder stay on the laptop. Everything else can also be loaded by the browser.
 
