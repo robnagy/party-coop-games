@@ -1,8 +1,9 @@
 .felt { background:#0f5a4c; color:#fff; } .felt main { padding:12px 16px 24px; gap:10px; } .felt h1 { font-size:26px; } .felt button { min-height:48px; padding-top:.5em; padding-bottom:.5em; }
 .cards { display:flex; gap:8px; } .cards.mine { --w:clamp(68px,21vw,110px); } .own { display:flex; gap:14px; align-items:center; } .own > div:last-child { flex:1; min-width:0; display:grid; gap:10px; } .cards.board { --w:min(12.5vw,60px); } .cards.folded { opacity:.4; }
 .best { font-size:21px; line-height:1.2; font-weight:800; color:var(--sun); } .facts { display:grid; grid-template-columns:repeat(3,1fr); gap:8px; }
-.facts div { background:rgba(0,0,0,.22); border-radius:12px; padding:8px 10px; } .facts small { display:block; font-size:14px; opacity:.85; } .facts b { font-size:21px; }
+.facts > div { background:rgba(0,0,0,.22); border-radius:12px; padding:8px 10px; } .facts small { display:block; font-size:14px; opacity:.85; } .facts b { font-size:21px; }
 .moves { display:grid; gap:10px; } .moves .two { display:grid; grid-template-columns:1fr 1.5fr; gap:10px; } .moves .two.one { grid-template-columns:1fr; } .felt .fold,.felt .soft { background:rgba(0,0,0,.28); color:#fff; }
 .felt .call { background:#fff; color:var(--ink); } .quick { display:grid; grid-template-columns:repeat(4,1fr); gap:8px; } .felt .quick button { font-size:16px; min-height:44px; padding:4px; background:rgba(0,0,0,.28); }
 .moves input[type=range] { padding:0; border:0; background:none; height:36px; accent-color:var(--sun); } .felt .soft { min-height:44px; font-size:16px; } .felt .error { color:#ffd0c9; min-height:0; }
 .felt details { font-size:16px; } .felt summary { padding:8px 0; cursor:pointer; } .felt ol { margin:0; padding-left:24px; }
+.facts .chips { --chip:24px; margin-top:4px; }

@@ -2,6 +2,7 @@ import { el } from '../../../platform/browser/dom.js';
 import { post } from '../../../platform/browser/link.js';
 import { againButton, alertPlayer, errorLine, forgetDrawing, main, message, needsDrawing, setHeader } from '../../../platform/browser/phone.js';
 import { cardEl, num } from './cards.js';
+import { chipPiles } from './chips.js';
 import game from '../game.js';
 
 let betAt = -1, bet = 0, hideCards = false, rankOpen = false, myTurn = -1;
@@ -48,7 +49,7 @@ function renderPoker(s) {
   side.append(el('p', hideCards ? 'Cards hidden' : k.folded ? '' : k.best, { className:'best' }), el('button', hideCards ? 'Show my cards' : 'Hide my cards', { className:'soft', onclick:() => { hideCards = !hideCards; again(); } }));
   own.append(row(hideCards ? [null, null] : k.cards, 'mine' + (k.folded ? ' folded' : ''), []), side); main.append(own);
   const facts = el('div', null, { className:'facts' });
-  for (const [label, v] of [['Your chips', k.chips], ['Pot', k.pot], ['Your bet', k.bet]]) { const d = el('div'); d.append(el('small', label), el('b', num(v))); facts.append(d); }
+  for (const [label, v] of [['Your chips', k.chips], ['Pot', k.pot], ['Your bet', k.bet]]) { const d = el('div'); d.append(el('small', label), el('b', num(v)), chipPiles(v)); facts.append(d); }
   main.append(facts);
   if (k.mine) main.append(pokerMoves(k));
   if (k.canShow) main.append(el('button', 'Show everyone my cards', { onclick:(e) => { e.currentTarget.disabled = true; post('reveal'); } }));
