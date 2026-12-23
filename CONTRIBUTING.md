@@ -50,4 +50,4 @@ Optional: `bodyClass`, `cards`, `nextButton`, `secondButton`, `stopButton`, `end
 `phone.js` exports `{ ...game, draw(state) }`.
 Optional: `key` (redraw only when this changes), `header`, `bodyClass`, `mainClass`, `drawAll`.
 
-`games/prompts` is the simplest example. `games/run` shows a live game.
+`games/prompts` is the simplest example. `games/run` shows a live game, and `games/sketch` shows a game with a picture of its own on both screens.

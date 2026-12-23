@@ -82,7 +82,7 @@ async function party(names) {
   const others = [];
   for (const name of names) others.push(await server.join(name));
   const main = await openTab(`${server.base.replace('127.0.0.1', 'localhost')}/host`, 1280, 800, 1.5);
-  return { main, phone, others, state: () => server.host.state, start: (which) => server.host.post('start', { which }),
+  return { main, phone, others, state: () => server.host.state, start: (which) => server.host.post('start', { which }), host: server.host.post,
     both: async () => ({ main: await main.shot(), phone: await phone.shot() }) };
 }
 // Taps a button on Mia's phone, found by the start of its text.
@@ -133,22 +133,27 @@ const games = {
     clearInterval(loop);
     return list;
   }],
-  // Leo bets on the first three cards, everyone else calls, and the picture is Mia's turn after the fourth.
+  // Leo bets on the first three cards, Noor raises, and the picture is Mia's turn. It starts again until Mia's hand uses a card
+  // on the table and one of their own, so the phone outlines both.
   poker: ['#0b3f34', async () => {
     const p = await party(['Leo', 'Zara', 'Sam', 'Noor']);
     await p.start('poker');
     return until(async () => {
       const now = p.state().poker, turn = now?.stage === 'play' && now.seats.find((s) => s.turn);
+      if (now?.stage === 'start') await p.host('pokernext', { stage: 'start' });
       if (!turn) return null;
       if (turn.name === 'Mia') {
-        if (now.board.length === 4) { await wait(900); return [await p.both()]; }
-        if (!await tap(p.phone, 'Check')) await tap(p.phone, 'Call');
+        if (now.board.length < 3) { if (!await tap(p.phone, 'Check')) await tap(p.phone, 'Call'); return null; }
+        await wait(900);
+        if (await p.phone.run(`!!document.querySelector('.board .lit') && !!document.querySelector('.mine .lit')`)) return [await p.both()];
+        await p.host('pokerstop'); await p.start('poker');
         return null;
       }
       const other = p.others.find((o) => o.state.name === turn.name), { options, move } = other.state.poker;
-      if (options) await other.post('poker', { move: turn.name === 'Leo' && now.board.length === 3 && !options.owed ? 'raise' : options.owed ? 'call' : 'check', amount: 60, turn: move });
+      const amount = now.board.length === 3 && { Leo: 40, Noor: 120 }[turn.name];
+      if (options) await other.post('poker', { move: amount ? 'raise' : options.owed ? 'call' : 'check', amount, turn: move });
       return null;
-    }, "Mia's turn in poker");
+    }, "a good hand for Mia in poker");
   }],
   'write-and-vote': ['#f0d9a4', async () => {
     const p = await party(['Leo', 'Zara', 'Sam']);
@@ -159,6 +164,40 @@ const games = {
     for (const [i, o] of p.others.entries()) await o.post('answer', { turn: o.state.prompts.turn, text: answers[i] });
     await until(() => p.state().phase === 'vote', 'the vote');
     await wait(700);
+    return [await p.both()];
+  }],
+  // Skips drawings until Mia can choose "snowman", then draws one with her phone's own buttons.
+  'draw-and-guess': ['#c9d8f0', async () => {
+    const p = await party(['Leo', 'Zara', 'Sam', 'Noor']);
+    await p.start('sketch');
+    await until(async () => {
+      for (let i = 0; i < 10; i++) {
+        const { phase, sketch } = p.state();
+        if (phase === 'sketchover') await p.start('sketch');
+        else if (phase === 'choose' && sketch.drawer === 'Mia' && await tap(p.phone, 'snowman')) return true;
+        else if (sketch) await p.host('sketchnext', { n: sketch.n, phase });
+        await wait(15);
+      }
+      return false;
+    }, 'the word snowman');
+    await until(() => p.state().phase === 'sketch', 'the drawing');
+    const circle = (x, y, r) => Array.from({ length: 41 }, (_, i) => [x + r * Math.sin(i * Math.PI / 20), y - r * Math.cos(i * Math.PI / 20)]);
+    // Each line is a colour, a size and its points.
+    const lines = [[5, 2, [[0, .95], [1, .95]]], [0, 1, circle(.5, .7, .21)], [0, 1, circle(.5, .37, .13)], [0, 2, [[.42, .2], [.58, .2]]], [0, 2, [[.44, .13], [.56, .13]]], [0, 1, [[.36, .24], [.64, .24]]],
+      [0, 1, [[.45, .34], [.45, .34]]], [0, 1, [[.55, .34], [.55, .34]]], [2, 1, [[.5, .39], [.61, .41]]], [7, 1, [[.31, .62], [.12, .48]]], [7, 1, [[.69, .62], [.88, .46]]], [1, 2, [[.41, .5], [.59, .5]]],
+      [0, 1, [[.5, .64], [.5, .64]]], [0, 1, [[.5, .74], [.5, .74]]]];
+    await p.phone.run(`(() => {
+      const canvas = document.querySelector('canvas'), box = canvas.getBoundingClientRect(), buttons = document.querySelectorAll('.pens button');
+      const send = (type, [x, y]) => canvas.dispatchEvent(new PointerEvent(type, { pointerId: 1, clientX: box.x + x * box.width, clientY: box.y + y * box.height }));
+      for (const [color, size, points] of ${JSON.stringify(lines)}) {
+        buttons[color].click(); buttons[10 + size].click();
+        send('pointerdown', points[0]); for (const at of points) send('pointermove', at); send('pointerup', points.at(-1));
+      }
+    })()`);
+    const { n } = p.state().sketch;
+    for (const [i, text] of ['ghost', 'a penguin', 'snoman', 'snowman'].entries()) await p.others[i].post('guess', { n, text });
+    await until(() => p.state().sketch.guesses.length === 4, 'the guesses');
+    await wait(900);
     return [await p.both()];
   }],
   // The fourth order is for three things. The picture is just after the first bite.

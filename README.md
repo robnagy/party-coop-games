@@ -2,7 +2,7 @@
 
 [![Tests](https://github.com/robnagy/party-coop-games/actions/workflows/tests.yml/badge.svg)](https://github.com/robnagy/party-coop-games/actions/workflows/tests.yml)
 
-Five games for a room full of people. A laptop or TV shows the game, and everyone plays with their own phone. Players scan a code to join, so nobody has to install an app or make an account. Everything runs on the laptop, and the games work without an internet connection.
+Six games for a room full of people. A laptop or TV shows the game, and everyone plays with their own phone. Players scan a code to join, so nobody has to install an app or make an account. Everything runs on the laptop, and the games work without an internet connection.
 
 ![The lobby on a laptop, with a code to scan and a list of games, next to a phone that has joined](docs/lobby.webp)
 
@@ -59,20 +59,25 @@ Everyone writes a funny answer to the same prompt, then votes for the best.
 </tr>
 <tr>
 <td width="50%" valign="top">
+<img src="docs/draw-and-guess.webp" alt="A drawing of a snowman with everyone's guesses, and the phone it is being drawn on">
+
+**Draw and guess** · 3 to 12 players, more can guess
+
+One person draws a secret word on their phone, and it appears on the main screen as they draw. Everyone else types guesses, and quick ones score more.
+</td>
+<td width="50%" valign="top">
 <img src="docs/feed-the-monster.webp" alt="A monster asking for three apples, and a phone with an apple and a banana">
 
 **Feed the monster** · 1 to 6 players, more can share foods
 
 Counting and colours for a child of about 3, with grown-ups helping.
 </td>
-<td width="50%" valign="top">
+</tr>
+</table>
 
 No phones around? **Spaceship practice** uses the laptop's keyboard: arrow keys to fly, Space for the laser, S for the shield and A for the magnet.
 
 Young children can join as a **little helper**. They get one big star to tap, and they can feed the monster.
-</td>
-</tr>
-</table>
 
 ## Play on a TV
 

@@ -1,0 +1,6 @@
+.artist { overscroll-behavior:none; user-select:none; -webkit-user-select:none; -webkit-touch-callout:none; } .artist main { padding:10px 14px 14px; gap:10px; align-items:center; } .artist h1 { font-size:26px; }
+.artist canvas { width:min(100%,calc(100dvh - 290px)); min-width:200px; aspect-ratio:1; border:3px solid var(--ink); border-radius:14px; background:#fff; touch-action:none; cursor:crosshair; }
+.pens { display:grid; grid-template-columns:repeat(5,1fr); gap:8px; width:100%; } .pens button { min-height:44px; padding:0; border:3px solid var(--ink); font-size:15px; color:var(--ink); }
+.pens button[aria-pressed=true] { box-shadow:0 0 0 3px var(--paper),0 0 0 7px var(--sea); }
+.tools { background:none; } .tools button { background:var(--card); display:grid; place-items:center; } .tools i { display:block; border-radius:50%; background:var(--ink); }
+.choice { background:var(--card); color:var(--ink); border:3px solid var(--ink); } .choice:active { background:var(--sun); }

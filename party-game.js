@@ -7,7 +7,8 @@ import ship from './games/ship/server/index.js';
 import run from './games/run/server/index.js';
 import poker from './games/poker/server/index.js';
 import prompts from './games/prompts/server/index.js';
+import sketch from './games/sketch/server/index.js';
 import monster from './games/monster/server/index.js';
 
 // The lobby lists the games in this order.
-startPlatform([ship, run, poker, prompts, monster]);
+startPlatform([ship, run, poker, prompts, sketch, monster]);

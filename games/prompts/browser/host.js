@@ -1,14 +1,10 @@
 import { el } from '../../../platform/browser/dom.js';
 import { crewHere, post } from '../../../platform/browser/session.js';
+import { rank, winnersLine } from '../../../platform/browser/scores.js';
 import { beep } from '../../../platform/browser/sound.js';
 import { MIN_PLAYERS } from '../config.js';
 import game from '../game.js';
 
-const rank = (s) => [...s.players].sort((a, b) => b.score - a.score);
-function winnersLine(s) {
-  const ranked = rank(s), winners = ranked.filter((p) => !p.helper && p.score === ranked[0].score).map((p) => p.name);
-  return winners.length > 3 ? "It's a tie!" : winners.join(' and ') + (winners.length > 1 ? ' win!' : ' wins!');
-}
 let lastPhase = '';
 function update({ phase }) {
   if (phase === lastPhase) return;

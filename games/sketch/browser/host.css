@@ -1,0 +1,7 @@
+.sketching { height:100vh; overflow:hidden; } .sketching aside { height:100vh; overflow-y:auto; padding:16px 20px; gap:12px; } .sketching #qr { width:46%; margin:0 auto; } .sketching #url { font-size:16px; }
+.sketching #people { gap:2px; font-size:17px; } .sketching aside > button { flex:none; padding:.6em 1.3em; }
+.easel main { gap:.6em; padding:clamp(16px,2.2vw,40px); } .easel h1 { font-size:clamp(30px,3.8vw,72px); min-height:1.1em; }
+.hinting h1 { font-family:ui-monospace,Menlo,Consolas,monospace; letter-spacing:.22em; white-space:pre-wrap; overflow-wrap:normal; }
+#easel { display:flex; gap:clamp(14px,1.8vw,32px); min-width:0; } #picture { width:min(66vh,46vw); aspect-ratio:1; flex:none; background:#fff; border:3px solid var(--ink); border-radius:14px; }
+#guesses { list-style:none; margin:0; padding:0; flex:1; min-width:0; display:flex; flex-direction:column; justify-content:flex-end; gap:8px; overflow-wrap:anywhere; }
+#guesses b { margin-right:.4em; } #guesses li { padding:4px 12px; border-radius:10px; background:var(--card); } #guesses .near { background:var(--sun); } #guesses .right { background:var(--sea); color:#fff; }
