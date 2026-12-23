@@ -4,6 +4,8 @@ There is no build step: change a file, restart `node party-game.js`, and open pa
 
 Run the tests with `npm test`. They take about 15 seconds.
 
+`.claude/skills/` has instructions for testing the games in a browser and for retaking the README pictures. Claude Code finds them by itself, and they are just as useful to read.
+
 ## Where things are
 
 - `party-game.js` lists the games.
