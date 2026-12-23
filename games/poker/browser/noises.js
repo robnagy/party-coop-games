@@ -30,3 +30,8 @@ export function knock() {
   for (const wait of [0, .13]) { tone(audio, audio.currentTime + wait, 210, 90, .09, .3); hiss(audio, audio.currentTime + wait, 700, .03, .25); }
 }
 export function slide() { const audio = ready(); if (audio) hiss(audio, audio.currentTime, 2400, .22, .3); }
+export function flick() { const audio = ready(); if (audio) hiss(audio, audio.currentTime, 3000, .07, .3); }
+export function shuffle() {
+  const audio = ready(); if (!audio) return;
+  for (const start of [0, .43]) for (let i = 0; i < 16; i++) hiss(audio, audio.currentTime + start + i * .021, 2600 + i * 90, .03, .16 + Math.random() * .1);
+}

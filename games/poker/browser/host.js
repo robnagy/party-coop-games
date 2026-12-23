@@ -3,13 +3,17 @@ import { crewHere, post } from '../../../platform/browser/session.js';
 import { beep } from '../../../platform/browser/sound.js';
 import { cardEl, num } from './cards.js';
 import { chipPiles, chipsFor } from './chips.js';
+import { clearFlights, fly, forgetTimers, later } from './flights.js';
 import { clink, knock, slide } from './noises.js';
+import { sitDown, startOpening } from './opening.js';
 import game from '../game.js';
 
 // before is undefined until this screen has drawn something, so opening it in the middle of a hand doesn't replay the bets.
 let tableKey = '', before;
-const calm = matchMedia('(prefers-reduced-motion:reduce)');
+// The bets on screen, and the moment in the game for which they are already in the pot.
+let shownBets = [], collectedAt = '';
 function pokerTitle(k) {
+  if (k.stage === 'start') return 'Shuffle up and deal!';
   if (k.stage === 'wait') return 'Waiting for players';
   if (k.stage === 'result') return k.lines.join(' · ');
   const now = k.seats.find((x) => x.turn);
@@ -25,46 +29,80 @@ function changes(k) {
     dealt: !was || !sameStreet,
   };
 }
-function playSounds(k, { paid, folded, checked, dealt }) {
+function playSounds(k, { paid, folded, checked, dealt }, delay) {
   const chips = paid.reduce((sum, n) => sum + (n > 0 ? chipsFor(n).length : 0), 0);
   if (k.stage === 'result') {
-    [523, 659, 784].forEach((f, i) => setTimeout(() => beep(f, f, .2, 'triangle', .11), i * 120));
-    clink(16, .3); return;
+    [523, 659, 784].forEach((f, i) => later(delay * 1000 + i * 120, () => beep(f, f, .2, 'triangle', .11)));
+    clink(16, delay + .3); return;
   }
   if (dealt) beep(900, 400, .07, 'triangle', .12);
   if (chips) clink(Math.min(12, chips + 2), .25); else if (folded) slide(); else if (checked) knock();
 }
-// The flying chips are outside #seats, because every change to the table draws the seats again.
-function fly(amount, from, to) {
-  if (calm.matches) return;
-  const chips = chipPiles(amount); $('flying').append(chips);
-  const at = (e) => { const r = e.getBoundingClientRect(); return `translate(${r.left + r.width / 2 - chips.offsetWidth / 2}px,${r.top + r.height / 2 - chips.offsetHeight / 2}px)`; };
-  chips.animate([{ transform:at(from) }, { transform:at(to) }], { duration:480, easing:'cubic-bezier(.3,0,.2,1)' }).onfinish = () => chips.remove();
+// Clockwise from the top left, so play moves round the table the way it does with real cards.
+function seatAround(seats) {
+  const ends = seats.length > 3 ? 1 : 0, top = Math.ceil((seats.length - ends * 2) / 2), right = top + ends, bottom = seats.length - ends;
+  $('seatstop').replaceChildren(...seats.slice(0, top)); $('seatsright').replaceChildren(...seats.slice(top, right));
+  $('seatsbottom').replaceChildren(...seats.slice(right, bottom).reverse()); $('seatsleft').replaceChildren(...seats.slice(bottom));
+}
+const betPile = (amount) => chipPiles(amount, 5);
+// Slides bets into the pot, from where they were last drawn.
+function collect(bets) {
+  if (!bets.length) return;
+  clink(Math.min(12, 3 + bets.length * 2), .2);
+  for (const { place, amount } of bets) fly(betPile(amount), place, $('potchips'));
+}
+function showPot(total, waiting) {
+  $('pot').textContent = 'Pot: ' + num(total - waiting); $('withbets').textContent = waiting ? num(total) + ' with bets' : '';
+}
+// Nobody is left to act: the bets go to the pot shortly before the next card.
+function endRound(k, key) {
+  if (key !== tableKey) return;
+  const bets = shownBets.map((b) => ({ ...b, place:b.pile.getBoundingClientRect() }));
+  collectedAt = key; shownBets = [];
+  for (const b of document.querySelectorAll('.bet')) b.remove();
+  showPot(k.pot, 0); $('potchips').replaceChildren(chipPiles(k.pot)); collect(bets);
+}
+function drawSeat(k, x, bet) {
+  const inHand = k.seats.includes(x), opening = k.stage === 'start', who = el('div', '', 'who');
+  const d = el('div', '', 'seat' + (x.turn ? ' turn' : '') + (x.folded || !(inHand || opening) ? ' fold' : '') + (x.won ? ' won' : '')); d.dataset.place = x.place; d.append(who);
+  who.append(el('span', x.name)); if (x.dealer) who.append(el('i', 'Dealer'));
+  if (!inHand && !opening) { d.append(el('p', x.chips ? 'In the next hand' : 'Out of chips')); return { d }; }
+  const hand = el('div', '', 'hand'), pile = chipPiles(x.chips), lit = (c) => c && x.won && k.lit?.includes(c) ? 'lit' : '';
+  hand.append(...(x.folded || opening ? [] : x.cards || [null, null]).map((c) => cardEl(c, lit(c))), pile);
+  d.append(el('p', num(x.chips) + ' chips'), hand, el('p', x.hand || x.last));
+  if (!bet) return { d, pile };
+  const spot = el('div', '', 'bet'), stake = betPile(bet); spot.append(stake, el('b', num(bet))); d.append(spot);
+  return { d, pile, stake };
 }
 function update(s) {
   const k = s.phase === 'poker' ? s.poker : null; $('felt').hidden = !k;
-  if (!k) { tableKey = ''; before = null; $('flying').replaceChildren(); return; }
+  if (!k) { tableKey = ''; before = null; shownBets = []; clearFlights(); return; }
   const key = [k.hands, k.stage, k.board.length, k.move].join();
-  const change = key === tableKey || before === undefined ? null : changes(k);
-  if (change) playSounds(k, change);
+  const change = key === tableKey || before === undefined ? null : changes(k), opening = k.stage === 'start';
+  if (change && before?.stage === 'start') clearFlights();
   tableKey = key;
   before = k; // also between moves, in case somebody changes their name
-  const lit = (c) => k.lit ? k.lit.includes(c) ? 'lit' : 'dim' : '';
-  $('board').replaceChildren(...[0, 1, 2, 3, 4].map((i) => k.board[i] ? cardEl(k.board[i], lit(k.board[i])) : el('div', '', 'pc empty')));
-  $('pot').textContent = 'Pot: ' + num(k.pot);
+  const betOf = (x) => collectedAt === key ? 0 : x.bet || 0, waiting = k.seats.reduce((sum, x) => sum + betOf(x), 0);
+  // The hand can end with bets still in front of the players, when everyone else folds.
+  const leftOver = change && !waiting ? shownBets.map((b) => ({ ...b, place:b.pile.getBoundingClientRect() })) : [];
+  if (change && !opening) playSounds(k, change, leftOver.length ? .55 : 0);
+  $('board').replaceChildren(...[0, 1, 2, 3, 4].map((i) => k.board[i] ? cardEl(k.board[i], k.lit ? k.lit.includes(k.board[i]) ? 'lit' : 'dim' : '') : el('div', '', 'pc empty')));
+  showPot(k.pot, waiting);
   // Once the hand is over, the pot's chips are in the winners' piles.
-  $('potchips').replaceChildren(chipPiles(k.stage === 'result' ? 0 : k.pot));
-  $('seats').className = k.seats.length + (k.out || []).length > 4 ? 'many' : '';
-  $('seats').replaceChildren(...k.seats.map((x) => {
-    const d = el('div', '', 'seat' + (x.turn ? ' turn' : '') + (x.folded ? ' fold' : '') + (x.won ? ' won' : '')), who = el('div', '', 'who'), hand = el('div', '', 'hand');
-    who.append(el('span', x.name)); if (x.dealer) who.append(el('i', 'Dealer'));
-    hand.append(...(x.folded ? [] : x.cards || [null, null]).map((c) => cardEl(c, c ? lit(c) === 'lit' && x.won ? 'lit' : '' : '')));
-    d.append(who, el('p', num(x.chips) + ' chips' + (x.bet ? ' · bet ' + x.bet : '')), chipPiles(x.chips), hand, el('p', x.hand || x.last)); return d;
-  }), ...(k.out || []).map((x) => { const d = el('div', '', 'seat fold'), who = el('div', '', 'who'); who.append(el('span', x.name)); d.append(who, el('p', x.chips ? 'In the next hand' : 'Out of chips')); return d; }));
-  if (change) k.seats.forEach((x, i) => {
-    const seat = $('seats').children[i].querySelector('.chips');
-    if (k.stage === 'result') { if (x.won) fly(x.won, $('potchips'), seat); } else if (change.paid[i] > 0) fly(change.paid[i], seat, $('potchips'));
+  $('potchips').replaceChildren(chipPiles(k.stage === 'result' ? 0 : k.pot - waiting));
+  const people = [...k.seats, ...(k.out || [])].sort((a, b) => a.place - b.place), drawn = people.map((x) => drawSeat(k, x, betOf(x)));
+  seatAround(drawn.map((x) => x.d));
+  shownBets = drawn.flatMap((x, i) => x.stake ? [{ pile:x.stake, amount:betOf(people[i]) }] : []);
+  if (change && opening) startOpening(people.map((x) => x.place));
+  if (opening) sitDown(drawn.map((x) => x.d));
+  if (!change || opening) return;
+  collect(leftOver);
+  people.forEach((x, i) => {
+    const paid = change.paid[k.seats.indexOf(x)];
+    if (paid > 0) fly(betPile(paid), drawn[i].pile, drawn[i].stake);
+    if (k.stage === 'result' && x.won) later(leftOver.length ? 550 : 0, () => { if (key === tableKey) fly(chipPiles(x.won), $('potchips'), document.querySelector(`.seat[data-place="${x.place}"] .chips`)); });
   });
+  if (k.stage === 'play' && waiting && !k.seats.some((x) => x.turn)) later(560, () => endRound(k, key));
 }
 export default {
   ...game,
@@ -73,6 +111,7 @@ export default {
   status(s, left) {
     if (s.phase === 'pokerover') return 'Final chips';
     const k = s.poker;
+    if (k.stage === 'start') return 'Everyone starts with ' + num(k.out[0]?.chips || 0) + ' chips · Blinds ' + k.small + ' and ' + k.big;
     return 'Hand ' + k.hands + ' · Blinds ' + k.small + ' and ' + k.big + (left ? ' · ' + (k.stage === 'result' ? left.replace(' left', '') + ' to the next hand' : left) : '');
   },
   cards: (s) => s.phase === 'pokerover' ? s.poker.final.map((x, i) => {
@@ -82,9 +121,10 @@ export default {
   nextButton(s) {
     if (s.phase === 'pokerover') return { label:'New game', disabled:crewHere(s) < 2, click:() => post('start', { which:'poker' }) };
     const { stage, move, seats } = s.poker;
-    return { label:stage === 'result' ? 'Deal the next hand' : 'Skip this player', disabled:stage === 'play' && !seats.some((x) => x.turn), click:() => post('pokernext', { stage, move }) };
+    return { label:stage === 'start' ? 'Deal now' : stage === 'result' ? 'Deal the next hand' : 'Skip this player', disabled:stage === 'play' && !seats.some((x) => x.turn), click:() => post('pokernext', { stage, move }) };
   },
   stopButton: () => ({ label:'End poker', click:() => post('pokerstop', {}) }),
   update,
-  goAway() { tableKey = ''; before = undefined; $('flying').replaceChildren(); },
+  goAway() { tableKey = ''; before = undefined; shownBets = []; clearFlights(); },
+  pausedNow: forgetTimers,
 };

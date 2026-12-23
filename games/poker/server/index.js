@@ -1,6 +1,6 @@
 import { players, flow, isHere, hereCount, broadcast, gameNow, setPhase, countdown, after, clearControls, shuffle } from '../../../platform/server/api.js';
 import game from '../game.js';
-import { POKER_CHIPS, SMALL_BLIND, BLINDS_UP_EVERY, REBUYS, POKER_TURN_SECONDS, POKER_PAUSE } from '../config.js';
+import { POKER_CHIPS, SMALL_BLIND, BLINDS_UP_EVERY, REBUYS, POKER_TURN_SECONDS, POKER_PAUSE, OPENING_SECONDS } from '../config.js';
 import { compareScores, bestHand, alive, potOf, freshDeck, newHand, nextStreet, options, act, dropSeat } from './rules.js';
 
 const table = { order: [], hand: null, stage: 'wait', hands: 0, dealer: -1, lines: [], final: null };
@@ -11,14 +11,21 @@ function start() {
   Object.assign(table, { order: [], hand: null, hands: 0, dealer: -1, lines: [], final: null });
   for (const p of players.values()) { p.poker.chips = 0; p.poker.rebuys = 0; }
   clearControls();
-  dealPoker();
+  if (!OPENING_SECONDS) return dealPoker();
+  seatPlayers();
+  table.stage = 'start';
+  setPhase('poker');
+  after(OPENING_SECONDS * 1000, dealPoker);
 }
-function dealPoker() {
+function seatPlayers() {
   for (const p of players.values()) {
     if (p.helper || table.order.includes(p) || seated().length >= 10) continue;
     p.poker = { chips: POKER_CHIPS, rebuys: 0, gone: false };
     table.order.push(p);
   }
+}
+function dealPoker() {
+  seatPlayers();
   table.hand = null;
   if (seated().filter((p) => p.poker.chips > 0).length < 2) return finishPoker();
   const inHand = table.order.filter((p) => !p.poker.gone && p.poker.chips > 0 && isHere(p));
@@ -80,12 +87,13 @@ const nameOf = (key) => [...players.values()].find((p) => p.key === key)?.name |
 function tableView() {
   if (flow.phase === 'pokerover') return { stage: 'over', final: table.final.map((x) => ({ ...x, name: nameOf(x.key) })) };
   const h = table.hand, small = blindsNow(), base = { stage: table.stage, hands: table.hands, small, big: small * 2, lines: table.lines };
-  if (!h) return { ...base, board: [], pot: 0, seats: [] };
+  const out = seated().filter((p) => !h?.seats.some((s) => s.player === p)).map((p) => ({ name: p.name, place: table.order.indexOf(p), chips: p.poker.chips }));
+  if (!h) return { ...base, board: [], pot: 0, seats: [], out };
   const open = h.showdown || (h.runout && !h.done && alive(h).length > 1);
   const winner = h.showdown ? h.seats.filter((s) => s.won).sort((a, b) => compareScores(b.best.score, a.best.score))[0] : null;
   return { ...base, board: h.board, pot: h.done ? h.pot : potOf(h), move: h.moves, lit: winner ? winner.best.cards : null,
-    out: seated().filter((p) => !h.seats.some((s) => s.player === p)).map((p) => ({ name: p.name, chips: p.poker.chips })),
-    seats: h.seats.filter((s) => !s.player.poker.gone || s.total).map((s) => ({ name: s.player.name, chips: s.chips, bet: h.done ? 0 : s.bet, folded: s.folded, last: s.last, won: s.won,
+    out,
+    seats: h.seats.filter((s) => !s.player.poker.gone || s.total).map((s) => ({ name: s.player.name, place: table.order.indexOf(s.player), chips: s.chips, bet: h.done ? 0 : s.bet, folded: s.folded, last: s.last, won: s.won,
       dealer: h.seats.indexOf(s) === h.button, turn: h.seats.indexOf(s) === h.turn, cards: (open && !s.folded) || s.shown ? s.cards : null,
       hand: h.showdown && !s.folded ? s.best.name : s.shown ? `Shows ${bestHand([...s.cards, ...h.board]).name.replace(/^./, (c) => c.toLowerCase())}` : '' })) };
 }
@@ -136,7 +144,7 @@ export default {
   hostActions: {
     pokernext({ stage, move }) {
       if (flow.phase !== 'poker' || stage !== table.stage) return;
-      if (stage === 'result') dealPoker();
+      if (stage === 'result' || stage === 'start') dealPoker();
       else if (stage === 'play' && table.hand.moves === move) pokerSkip();
     },
     pokerstop() { if (flow.phase === 'poker') finishPoker(); },

@@ -24,8 +24,8 @@ function pileSvg(values) {
   });
   return `<svg viewBox="0 0 40 ${height}">${chips.join('')}</svg>`;
 }
-export function chipPiles(amount) {
-  const box = el('div', null, 'chips'), values = chipsFor(amount); box.setAttribute('aria-hidden', 'true');
+export function chipPiles(amount, most = MOST) {
+  const box = el('div', null, 'chips'), values = chipsFor(amount).slice(0, most); box.setAttribute('aria-hidden', 'true');
   for (let i = 0; i < values.length; i += PILE) box.insertAdjacentHTML('beforeend', pileSvg(values.slice(i, i + PILE)));
   return box;
 }

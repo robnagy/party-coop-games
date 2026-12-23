@@ -6,7 +6,11 @@ async function sit(t) {
   const { host, join } = await startServer(t);
   const phones = [await join('Ann'), await join('Bob')];
   await host.post('start', { which: 'poker' });
-  await host.until((s) => s.phase === 'poker' && s.poker.stage === 'play');
+  const { poker } = await host.until((s) => s.phase === 'poker');
+  assert.equal(poker.stage, 'start');
+  assert.deepEqual(poker.out.map((x) => [x.name, x.chips]), [['Ann', 1000], ['Bob', 1000]]);
+  await host.post('pokernext', { stage: 'start' });
+  await host.until((s) => s.poker.stage === 'play');
   let last = -1;
   // Waits for a turn it has not given out before. Returns null when the hand is over.
   const onTurn = async () => {
@@ -61,4 +65,12 @@ test('stopping in the middle of a hand gives the bets back', async (t) => {
   await host.post('pokerstop');
   const { poker } = await host.until((s) => s.phase === 'pokerover');
   assert.deepEqual(poker.final.map((x) => x.chips), [1000, 1000]);
+});
+
+test('the first hand is dealt by itself after the opening', async (t) => {
+  const { host, join } = await startServer(t);
+  await join('Ann'); await join('Bob');
+  await host.post('start', { which: 'poker' });
+  await host.until((s) => s.phase === 'poker' && s.poker.stage === 'start');
+  await host.until((s) => s.poker.stage === 'play' && s.poker.hands === 1);
 });

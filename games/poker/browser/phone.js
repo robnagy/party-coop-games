@@ -37,9 +37,9 @@ function renderPoker(s) {
   if (!needsDrawing('poker' + JSON.stringify(k) + hideCards, 'felt')) return;
   const again = () => { forgetDrawing(); renderPoker(s); };
   if (!k.playing) {
-    main.append(el('h1', k.rebuy ? "You're out of chips" : k.seat && !k.chips ? "You're out" : k.stage === 'wait' ? 'Waiting for players' : "You're in the next hand"));
+    main.append(el('h1', k.rebuy ? "You're out of chips" : k.seat && !k.chips ? "You're out" : k.stage === 'start' && k.seat ? 'Take your seat' : k.stage === 'wait' ? 'Waiting for players' : "You're in the next hand"));
     if (k.rebuy) main.append(el('button', 'Get new chips', { onclick:() => post('rebuy') }));
-    else main.append(el('p', k.seat && !k.chips ? 'Thanks for playing. You can follow along on the big screen.' : 'You join when the next cards are dealt.'));
+    else main.append(el('p', k.seat && !k.chips ? 'Thanks for playing. You can follow along on the big screen.'  : k.stage === 'start' && k.seat ? 'You start with ' + num(k.chips) + ' chips. Your cards are on their way.' : 'You join when the next cards are dealt.'));
     return;
   }
   const done = k.stage === 'result';
