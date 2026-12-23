@@ -5,6 +5,7 @@ import { TV, crewHere, endsAt, post, setState, state } from './session.js';
 import { beep, hush } from './sound.js';
 import { cv, takeResized } from './canvas.js';
 import { askState, openTvHelp, showAway, useRemote } from './tv.js';
+import { showTitle } from './title.js';
 import { reloadIfChanged } from './version.js';
 import { LOBBY, indexPhases } from '../phases.js';
 
@@ -12,7 +13,7 @@ let games = [], phases = indexPhases([]), address = 0, drawn = -1;
 const phaseNow = () => phases.get(state.phase);
 
 function goAway(where) {
-  setState(null); hush();
+  setState(null); hush(); showTitle(null);
   for (const game of games) game.goAway?.();
   showAway(where);
 }
@@ -91,6 +92,7 @@ function render() {
   if (drawn !== address) { $('qr').src = '/host/qr?n=' + address; drawn = address; }
   $('url').textContent = s.urls[address] || 'No wifi address found. Connect to wifi and restart the game.';
   $('other').hidden = s.urls.length < 2 || !lobby;
+  showTitle(game);
   $('title').textContent = lobby ? 'Scan to join' : game.title(s);
   $('answers').replaceChildren(...(game?.cards?.(s) || []));
   button('next', game?.nextButton?.(s)); button('skip', game?.secondButton?.(s));

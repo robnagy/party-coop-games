@@ -4,6 +4,7 @@ import { id, post, setId } from './link.js';
 import { buzz, flash } from './effects.js';
 import { forgetHeld, letGo } from './pad.js';
 import { starButton } from './helper.js';
+import { showTitle } from './title.js';
 import { reloadIfChanged } from './version.js';
 import { LOBBY, indexPhases } from '../phases.js';
 
@@ -91,6 +92,7 @@ function joinForm() {
 export function waiting(s) { message("You're in, " + s.name, 'Watch the big screen. The game starts soon.'); }
 function render(s) {
   const joined = s.phase !== 'join', game = joined ? phases.get(s.phase).game : null;
+  showTitle(game);
   main.className = game?.mainClass?.(s) || '';
   // Some screens change too often for a simple key, so the game draws those by itself.
   if (game?.drawAll?.(s)) return;

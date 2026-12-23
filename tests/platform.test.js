@@ -93,3 +93,14 @@ test('an open page reloads only when the version changes', async (t) => {
   connect('two');
   assert.equal(reloads, 1);
 });
+
+test('the browser tab names the game that is on', async (t) => {
+  globalThis.document = { title: '' };
+  t.after(() => { delete globalThis.document; });
+  const { showTitle } = await import('../platform/browser/title.js');
+  const { default: poker } = await import('../games/poker/game.js');
+  showTitle(poker);
+  assert.equal(document.title, 'Poker · Party games');
+  showTitle(null);
+  assert.equal(document.title, 'Party games');
+});
