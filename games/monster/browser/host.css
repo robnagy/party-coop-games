@@ -1,0 +1,13 @@
+.feeding main { gap:.7em; padding:clamp(16px,2.4vw,40px); } .feeding h1 { font-size:clamp(34px,4.6vw,88px); }
+#monster { display:flex; align-items:center; gap:3vw; min-width:0; } #beast { height:min(52vh,34vw); flex:none; overflow:visible; }
+#plate { display:flex; flex-wrap:wrap; gap:1vw; align-items:center; } .slot { width:clamp(52px,5.4vw,120px); aspect-ratio:1; position:relative; }
+.slot svg { width:100%; height:100%; display:block; } .slot.wait svg { opacity:.3; } .slot.gray svg { filter:grayscale(1); }
+.slot b { position:absolute; right:-4px; bottom:-4px; background:var(--ink); color:#fff; border-radius:50%; width:1.6em; height:1.6em; display:grid; place-items:center; }
+.slot.got { animation:pop .35s; } @keyframes pop { from { transform:scale(.4); } 60% { transform:scale(1.2); } }
+.fly { position:fixed; width:130px; height:130px; margin:-65px 0 0 -65px; pointer-events:none; z-index:4; }
+#bob { animation:bob 2.6s ease-in-out infinite; transform-origin:200px 360px; } @keyframes bob { 50% { transform:scaleY(1.025); } }
+#mouth { transform-origin:200px 236px; transition:transform .15s; transform:scaleY(.42); } #tongue { opacity:0; }
+.open #mouth { transform:scaleY(1.1); } .chew #mouth { animation:chew .24s 4 alternate; } @keyframes chew { from { transform:scaleY(.9); } to { transform:scaleY(.15); } }
+.yuck #mouth { transform:scaleY(.3); } .yuck #tongue { opacity:1; } .yuck .pl { transform:translateX(12px); } .yuck .pr { transform:translateX(-12px); }
+.happy #bob { animation:dance .45s ease-in-out 8 alternate; } @keyframes dance { from { transform:rotate(-5deg); } to { transform:rotate(5deg) translateY(-10px); } }
+@media (prefers-reduced-motion:reduce) { #bob,.happy #bob { animation:none; } }

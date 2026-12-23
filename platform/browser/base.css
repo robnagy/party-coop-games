@@ -1,0 +1,11 @@
+:root { --ink:#17233c; --paper:#fff4dc; --card:#fffdf7; --hot:#d93a2b; --sun:#ffc23d; --sea:#0f7173; }
+* { box-sizing:border-box; }
+body { margin:0; min-height:100vh; min-height:100dvh; background:var(--paper); color:var(--ink);
+  font-family:"Avenir Next","Segoe UI",system-ui,sans-serif; line-height:1.35; }
+h1,h2,p { margin:0; overflow-wrap:anywhere; }
+h1,h2 { line-height:1.08; font-weight:800; letter-spacing:-.02em; text-wrap:balance; }
+button,input,textarea { font:inherit; color:inherit; }
+button { cursor:pointer; border:0; border-radius:14px; background:var(--hot); color:#fff; font-weight:700; padding:.8em 1.3em; }
+button:disabled { opacity:.45; cursor:default; }
+:focus-visible { outline:4px solid var(--sea); outline-offset:3px; }
+[hidden] { display:none !important; }

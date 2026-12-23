@@ -1,0 +1,25 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Play on this TV</title>
+<style>
+<!--styles-->
+  body { display:flex; flex-direction:column; align-items:center; justify-content:center; gap:.5em; padding:5vh 6vw; text-align:center; font-size:clamp(20px,2.4vw,44px); }
+  h1 { font-size:2em; } #code { font-size:5em; font-weight:800; letter-spacing:.12em; margin-right:-.12em; line-height:1.1; color:var(--hot); }
+</style></head><body><h1 id="top">Play on this TV</h1><p id="code"></p><p id="text" role="status">Connecting to the laptop…</p><button id="retry" type="button" hidden>Try again</button>
+<script>
+var box = function (x) { return document.getElementById(x); }, ask = null;
+function show(text, retry) { box('text').textContent = text; box('retry').hidden = !retry; if (retry) { box('code').textContent = ''; box('retry').focus(); } }
+function start() {
+  show('Connecting to the laptop…', false);
+  fetch('/tv/ask', { method:'POST', headers:{ 'Content-Type':'application/json' }, body:'{}' }).then(function (r) { return r.json(); }).then(function (d) {
+    if (d.busy) { show('Another screen is asking right now. Answer that on the laptop first.', true); return; }
+    ask = d.id; box('code').textContent = d.code; show('Check that the laptop shows this number, then click Allow there.', false); check();
+  }).catch(function () { show("Can't reach the laptop. Check that the game is running and the TV is on the same wifi.", true); });
+}
+function check() {
+  fetch('/tv/check?id=' + ask).then(function (r) { return r.json(); }).then(function (d) {
+    if (d.answer === 'yes') location.replace('/host');
+    else if (d.answer === 'wait') setTimeout(check, 1200);
+    else show(d.answer === 'no' ? 'The laptop said no.' : 'That took too long.', true);
+  }).catch(function () { setTimeout(check, 3000); });
+}
+box('retry').onclick = start; start();
+</script></body></html>

@@ -1,0 +1,28 @@
+body { display:flex; flex-direction:column; font-size:18px; }
+header { display:flex; justify-content:space-between; gap:12px; padding:14px 20px; background:var(--ink); color:#fff; font-weight:700; }
+main { flex:1; width:100%; max-width:520px; margin:0 auto; padding:28px 20px; display:flex; flex-direction:column; gap:18px; }
+h1 { font-size:32px; } input,textarea { width:100%; padding:14px; border:3px solid var(--ink); border-radius:14px; background:#fff; font-size:20px; }
+textarea { resize:none; height:120px; } button { width:100%; font-size:20px; min-height:56px; }
+.error { color:#a62014; font-weight:700; min-height:1.4em; }
+#fxopen { background:none; color:#fff; width:auto; min-height:0; font-size:16px; padding:4px 8px; margin:-4px -8px -4px 0; text-decoration:underline; border-radius:8px; }
+dialog { border:0; border-radius:20px; padding:24px; width:min(340px,88vw); background:var(--card); color:var(--ink); } dialog::backdrop { background:rgba(11,19,34,.7); }
+dialog h2 { font-size:26px; margin-bottom:10px; } dialog label { display:flex; align-items:center; gap:14px; padding:12px 0; font-size:20px; }
+dialog .row { display:flex; gap:10px; } dialog .row > * { flex:1; min-width:0; } #renameform button { flex:none; width:auto; } #renameform label { padding:0 0 6px; } #renamed { min-height:1.4em; margin:6px 0 4px; }
+dialog .plain { background:none; color:var(--ink); box-shadow:inset 0 0 0 3px var(--ink); } #leave { margin-top:12px; } #sure { margin-top:16px; }
+dialog input[type=checkbox] { width:28px; height:28px; margin:0; accent-color:var(--sea); flex:none; } dialog p { font-size:16px; margin-bottom:14px; }
+#pausedcover { position:fixed; inset:52px 0 0; z-index:3; display:grid; place-items:center; background:rgba(23,35,60,.88); color:#fff; font-size:44px; font-weight:800; touch-action:none; }
+#flash { position:fixed; inset:0; pointer-events:none; opacity:0; z-index:5; }
+.helper { background:var(--ink); overflow:hidden; } .helper main { max-width:none; padding:0; }
+#star { flex:1; width:100%; border-radius:0; background:var(--ink); display:grid; place-items:center; touch-action:none; padding:0; }
+#star svg { width:min(86vw,74vh); height:auto; transition:transform .12s; } #star.on svg { transform:scale(.86); }
+.spark { position:fixed; width:64px; height:64px; margin:-32px 0 0 -32px; pointer-events:none; }
+.check { display:flex; align-items:center; gap:12px; } .check input { width:28px; height:28px; margin:0; flex:none; accent-color:var(--sea); }
+.cabin h1 { text-align:center; }
+.cabin { background:var(--ink); color:#fff; user-select:none; -webkit-user-select:none; -webkit-touch-callout:none; overscroll-behavior:none; }
+.cabin main { max-width:none; padding:12px; gap:12px; }
+.cabin .job { flex:1; min-height:0; font-size:clamp(28px,11vw,64px); font-weight:800; color:var(--ink); touch-action:none; border-radius:24px; animation:deal .5s; }
+.cabin .job.on { box-shadow:inset 0 0 0 12px #fff; filter:brightness(.8); }
+.cabin .job:focus-visible { outline-color:#fff; }
+@keyframes deal { from { transform:scale(.85); opacity:.3; } }
+@media (prefers-reduced-motion:reduce) { .cabin .job { animation:none; } }
+#offline { color:var(--ink); background:var(--sun); padding:10px 20px; text-align:center; font-weight:700; }

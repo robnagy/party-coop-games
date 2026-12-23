@@ -1,0 +1,2 @@
+.option { background:var(--card); color:var(--ink); border:3px solid var(--ink); text-align:left; overflow-wrap:anywhere; }
+.option:active { background:var(--sun); }

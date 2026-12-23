@@ -1,0 +1,15 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1"><title>Best Answer Wins</title>
+<style>
+<!--styles--></style></head><body>
+<header id="top" hidden><span id="who"></span><span id="clock"></span><span id="points"></span><button id="fxopen" type="button">Settings</button></header>
+<dialog id="fx" aria-labelledby="fxtitle"><h2 id="fxtitle">Settings</h2>
+<form id="renameform"><label for="newname">Your name</label><div class="row"><input id="newname" type="text" maxlength="16" autocomplete="off"><button>Save</button></div><p id="renamed" role="status"></p></form>
+<label><input type="checkbox" id="fxflash">Screen flashes</label><label id="fxbuzzrow"><input type="checkbox" id="fxbuzz">Vibration</label>
+<p id="nobuzz" hidden>This phone's browser can't vibrate.</p><form method="dialog"><button id="fxdone" autofocus>Done</button></form>
+<button id="leave" class="plain" type="button">Leave game</button>
+<div id="sure" hidden><p>Leave the game? You'll lose your score.</p><div class="row"><button id="leaveyes" type="button">Leave</button><button id="leaveno" class="plain" type="button">Stay</button></div></div></dialog><div id="flash"></div><div id="pausedcover" role="status" hidden>Paused</div>
+<div id="offline" role="status" hidden>Reconnecting…</div><main id="main"></main>
+<script type="module">
+<!--script-->
+</script></body></html>
