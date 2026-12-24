@@ -47,7 +47,7 @@ function update(s) {
 const spaced = (hint) => hint.replaceAll(' ', '  ');
 export default {
   ...game,
-  bodyClass: (s) => 'sketching' + (s.phase === 'sketchover' ? '' : ' easel') + (s.phase === 'sketch' ? ' hinting' : ''),
+  bodyClass: (s) => 'compact' + (s.phase === 'sketchover' ? '' : ' easel') + (s.phase === 'sketch' ? ' hinting' : ''),
   title: (s) => ({ choose:s.sketch.drawer + ' is choosing a word', sketch:spaced(s.sketch.hint), sketched:'It was: ' + s.sketch.word })[s.phase] || winnersLine(s),
   status(s, left) {
     if (s.phase === 'sketchover') return 'Final scores';

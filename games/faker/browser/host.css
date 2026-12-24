@@ -1,0 +1,4 @@
+.topic main { gap:.8em; padding:clamp(16px,2.6vw,56px); } .topic h1 { font-size:clamp(34px,4.4vw,84px); }
+.topic #answers { grid-template-columns:repeat(4,minmax(0,1fr)); gap:clamp(8px,.9vw,16px); } .topic .card { padding:clamp(10px,1vw,18px) 14px; text-align:center; }
+.topic #answers { order:1; } .topic #controls { order:2; }
+#fakersteps { list-style:none; margin:0; padding:0; display:grid; gap:.3em; } #fakersteps.numbered { list-style:decimal; padding-left:1.4em; } #fakersteps li::marker { font-weight:800; color:var(--sea); }
