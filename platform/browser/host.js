@@ -9,7 +9,7 @@ import { showTitle } from './title.js';
 import { reloadIfChanged } from './version.js';
 import { LOBBY, indexPhases } from '../phases.js';
 
-let games = [], phases = indexPhases([]), address = 0, drawn = -1;
+let games = [], phases = indexPhases([]), address = 0, drawn = null;
 const phaseNow = () => phases.get(state.phase);
 
 function goAway(where) {
@@ -87,8 +87,11 @@ export function tag(text, color, on) { const c = el('span', text, on ? 'job on' 
 function render() {
   const s = state, { game, live, over } = phaseNow(), lobby = s.phase === LOBBY;
   document.body.className = lobby ? 'lobby' : live ? 'arcade' : game.bodyClass?.(s) || '';
-  if (drawn !== address) { $('qr').src = '/host/qr?n=' + address; drawn = address; }
-  $('url').textContent = s.urls[address] || 'No wifi address found. Connect to wifi and restart the game.';
+  if (address >= s.urls.length) address = 0;
+  const url = s.urls[address] || '';
+  // The address is in the picture's own address too, so the browser fetches a new code when it changes.
+  if (drawn !== url) { $('qr').src = '/host/qr?n=' + address + '&url=' + encodeURIComponent(url); drawn = url; }
+  $('url').textContent = url || 'No wifi address found. Connect to wifi.';
   $('other').hidden = s.urls.length < 2 || !lobby;
   showTitle(game);
   $('title').textContent = lobby ? 'Scan to join' : game.title(s);

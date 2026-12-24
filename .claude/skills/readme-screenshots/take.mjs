@@ -46,7 +46,7 @@ function change(file, before, after) {
   if (!code.includes(before)) throw new Error(`${file} no longer contains: ${before}`);
   fs.writeFileSync(full, code.replace(before, () => after));
 }
-change('platform/server/network.js', 'export const urls = findUrls();', "export const urls = ['http://192.168.1.20:3000'];");
+change('platform/server/network.js', 'function findUrls() {', "function findUrls() {\n  return ['http://192.168.1.20:3000'];");
 for (const recipe of recipes) if (names.includes(recipe.name)) for (const edit of recipe.changes || []) change(...edit);
 const { startServer } = await import(pathToFileURL(path.join(app, 'tests/play.js')));
 

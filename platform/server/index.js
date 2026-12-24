@@ -2,7 +2,8 @@ import { exec } from 'node:child_process';
 import { PORT } from '../config.js';
 import { registerGames } from './state.js';
 import { registerActions } from './actions.js';
-import { urls } from './network.js';
+import { broadcast } from './broadcast.js';
+import { refreshUrls, urls } from './network.js';
 import { server } from './http.js';
 
 export function startPlatform(games) {
@@ -13,6 +14,8 @@ export function startPlatform(games) {
     else console.error(err.message);
     process.exit(1);
   });
+  // The laptop or iPad can move to another wifi while the game runs.
+  setInterval(() => { if (refreshUrls()) broadcast(); }, 3000);
   server.listen(PORT, '0.0.0.0', () => {
     const host = `http://localhost:${PORT}/host`;
     console.log(`\nMain screen (this laptop):  ${host}`);
