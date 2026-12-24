@@ -19,6 +19,6 @@ export default {
     if (s.phase === 'runover') raceOver(s.run);
     else if (racing(s)) main.append(...s.jobs.map((job) => holdButton(job, JOBS[job])));
     else if (names.length < 2) message(names[0] + ' is running solo', 'You can race in the next one.');
-    else message(names[0] + ' against ' + names[1], 'Cheer them on. The winner stays, and the loser swaps out.');
+    else message(names[0] + ' against ' + names[1], 'Cheer them on. The winner stays on for up to three wins.');
   },
 };

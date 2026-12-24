@@ -10,7 +10,8 @@ function start() {
   // The winner stays on, but makes room after three wins if others are waiting.
   let champion = crew.includes(run.champion) ? run.champion : null;
   const solo = crew.length < 2; // nobody to race against, so run for the best time
-  if (solo || !champion || (run.streak >= 3 && crew.length > 3)) { champion = null; run.champion = null; run.streak = 0; }
+  if (champion && run.streak >= 3 && crew.length > 2) { crew.push(...crew.splice(crew.indexOf(champion), 1)); champion = null; } // last in line
+  if (solo || !champion) { champion = null; run.champion = null; run.streak = 0; }
   const seats = solo ? [null] : [null, null];
   if (champion) seats[champion.run.seat] = champion;
   for (const p of crew) { if (p === run.champion || seats.includes(p)) continue; const free = seats.indexOf(null); if (free >= 0) seats[free] = p; }
