@@ -9,18 +9,6 @@ import game, { JOBS } from '../game.js';
 
 let sim = null, held = {};
 
-// ----- Solo practice: the laptop's keyboard does every job -----
-const KEYS = { left:'← key', right:'→ key', thrust:'↑ key', brake:'↓ key', laser:'Space', shield:'S', magnet:'A' };
-const KEYMAP = { ArrowLeft:'left', ArrowRight:'right', ArrowUp:'thrust', ArrowDown:'brake', Space:'laser', KeyS:'shield', KeyA:'magnet' };
-function onKey(e, down) {
-  const job = KEYMAP[e.code];
-  if (!job || !state || state.paused || state.phase !== 'ship' || !state.ship.practice) return;
-  e.preventDefault();
-  if (state.ship.rescue) { if (down && !e.repeat) post('mash', {}); return; }
-  held[job] = down; showHeld();
-}
-addEventListener('keydown', (e) => onKey(e, true)); addEventListener('keyup', (e) => onKey(e, false));
-addEventListener('blur', () => { if (state?.ship?.practice) { held = {}; showHeld(); } });
 function showHeld() { for (const c of document.querySelectorAll('.job[data-job]')) c.classList.toggle('on', !!held[c.dataset.job]); }
 function jobTag(job) { const c = tag(...JOBS[job]); c.dataset.job = job; return c; }
 
@@ -211,13 +199,13 @@ function draw() {
     const q = state.ship.rescue || { taps:0, need:1 }, left = state.ship.rescue ? Math.max(0, Math.ceil((s.rescueEnds - now) / 1000)) : '';
     g.fillStyle = 'rgba(11,19,34,.82)'; g.fillRect(0, 0, W, H);
     words('Save the ship!', W / 2, H * .34, 100, '#ff7b88', 'center');
-    words(state.ship.practice ? 'Hammer the space bar' : 'Everyone, tap your phone as fast as you can', W / 2, H * .34 + 62, 38, '#fff', 'center');
+    words('Everyone, tap your phone as fast as you can', W / 2, H * .34 + 62, 38, '#fff', 'center');
     g.fillStyle = '#2a3956'; g.fillRect(W / 2 - 330, H * .52, 660, 56); g.fillStyle = '#7ee081'; g.fillRect(W / 2 - 330, H * .52, 660 * Math.min(1, q.taps / q.need), 56);
     drawStars(); words(left, W / 2, H * .78, 120, '#ffc23d', 'center'); return;
   }
   const wait = Math.ceil((s.startsAt - now) / 1000), swap = Math.ceil((endsAt - now) / 1000);
   if (wait > 0) {
-    words('Collect fuel. Dodge the rocks. Gold counts as 3.', W / 2, H * .26, 46, '#fff', 'center'); words(state.ship.practice ? 'Your keys are listed on the right' : 'Check your phone for your job', W / 2, H * .26 + 52, 34, '#b8c4dc', 'center');
+    words('Collect fuel. Dodge the rocks. Gold counts as 3.', W / 2, H * .26, 46, '#fff', 'center'); words('Check your phone for your job', W / 2, H * .26 + 52, 34, '#b8c4dc', 'center');
     words(wait, W / 2, H * .78, 130, '#ffc23d', 'center');
   } else if (endsAt && swap <= 5) words(swap > 0 ? 'Jobs swap in ' + swap : 'Swap!', W / 2, 66, 46, '#ffc23d', 'center');
   else if (s.fuel < 30) words('Fuel is low!', W / 2, 66, 46, '#ff7b88', 'center');
@@ -228,7 +216,7 @@ function draw() {
 function update(s) {
   if (s.phase !== 'ship') { sim = null; held = {}; engine(false); return; }
   const now = s.ship;
-  if (!now.practice || !sim || now.rescue) held = now.held;
+  held = now.held;
   fit();
   if (!sim || sim.flight !== now.flight) newSim(s);
   else if (sim.deal !== undefined && sim.deal !== now.deal) { note('New jobs! Check your phone', 1800); beep(660, 880, .3, 'sine', .12); }
@@ -250,14 +238,12 @@ export default {
     return ({ fuel:'Out of fuel', hull:'The ship fell apart' }[r.reason] || 'Flight over') + ' in sector ' + r.sector + ' · ' + (r.record ? 'New best!' : !r.previous ? "That's the score to beat" : (r.previous - r.cells + 1) + ' more would have beaten your best');
   },
   cards: (s) => s.phase === 'shipover' ? s.ship.result.awards.map((a) => { const card = el('div', a.name + ': ' + a.title, 'card'); card.append(el('small', a.detail)); return card; }) : [],
-  nextButton: (s) => s.phase === 'shipover' && { label:'Fly again', disabled:crewHere(s) < 1 && !s.ship.practice, click:() => post('start', { which:s.ship.practice ? 'practice' : 'ship' }) },
+  nextButton: (s) => s.phase === 'shipover' && { label:'Fly again', disabled:crewHere(s) < 1, click:() => post('start', { which:'ship' }) },
   endButton: (s) => s.phase === 'ship' && { label:'End flight', click:() => endFlight('ended') },
-  // During a practice flight the list of people makes room for the keys.
-  people: (s) => s.phase === 'ship' && s.ship.practice && Object.entries(KEYS).map(([job, key]) => { const li = el('li', ''); li.append(el('span', key, 'name'), jobTag(job)); return li; }),
   personTags: (s, p) => p.jobs.map(jobTag),
   update,
   message(data) {
-    if (data.heldOnly) { if (!state.ship.practice) held = data.heldOnly; showHeld(); }
+    if (data.heldOnly) { held = data.heldOnly; showHeld(); }
     else if (data.star) helperStar();
     else if (data.taps !== undefined && state.ship.rescue) { state.ship.rescue.taps = data.taps; beep(300 + 500 * data.taps / state.ship.rescue.need, 500, .05, 'triangle', .08); }
   },
@@ -271,6 +257,6 @@ export default {
   },
   // The last 3 seconds before a job swap.
   beat(left) { if (left <= 3) beep(620, 620, .12, 'sine', .12); },
-  pausedNow(s) { engine(false); if (s.ship?.practice) held = {}; },
+  pausedNow() { engine(false); },
   goAway() { sim = null; held = {}; engine(false); },
 };

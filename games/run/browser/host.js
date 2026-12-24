@@ -14,7 +14,7 @@ let race = null;
 function newRace(s) {
   const lane = () => ({ y:0, vy:0, jumps:0, duck:false, fire:false, cool:0, hearts:s.run.hearts, safe:0, i:0, extra:0, nextIn:1, balloonIn:0, items:[], shots:[], bits:[], hits:0, note:'', noteFor:0 });
   // Every race opens in a new order and favours different obstacles.
-  const opening = ['rock', 'beam', 'drone', 'wall', 'cactus', 'pit'].sort(() => Math.random() - .5), mix = { rock:.22, wide:.12, beam:.21, drone:.17, wall:.1, cactus:.09, pit:.09 };
+  const opening = ['rock', 'beam', 'drone', 'wall', 'cactus', 'pit'].sort(() => Math.random() - .5), mix = { rock:.34, beam:.21, drone:.17, wall:.1, cactus:.09, pit:.09 };
   for (const type of Object.keys(mix)) mix[type] *= rnd(.35, 1.9);
   race = { n:s.run.n, startsAt:clock() + Math.max(1500, s.run.startsIn), t:0, far:rnd(0, 4000), over:false, opening, mix, course:[], newLane:lane, lanes:s.run.seats.map(lane) };
 }
@@ -103,8 +103,8 @@ function drawRunner(l, seat) {
 }
 function drawItem(o) {
   const x = o.x, G = GROUND; g.strokeStyle = '#17233c'; g.lineWidth = 5; g.lineJoin = 'round';
-  if (o.type === 'rock' || o.type === 'wide') {
-    const w = o.w / 2, h = o.type === 'rock' ? 52 : 46;
+  if (o.type === 'rock') {
+    const w = o.w / 2, h = 52;
     g.fillStyle = '#8d7b66'; g.beginPath(); g.moveTo(x - w - 4, G); g.lineTo(x - w * .7, G - h * .8); g.lineTo(x - w * .1, G - h); g.lineTo(x + w * .65, G - h * .85); g.lineTo(x + w + 4, G); g.closePath(); g.fill(); g.stroke();
   } else if (o.type === 'beam') {
     g.fillStyle = '#d93a2b'; g.fillRect(x - 32, -400, 64, G - 64 + 400); g.strokeRect(x - 32, -400, 64, G - 64 + 400);

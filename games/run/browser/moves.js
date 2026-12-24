@@ -1,7 +1,7 @@
 // How runners move and what they can touch. Nothing here draws or makes a sound, so the tests can use it too.
 // Heights are measured from the ground up.
 export const RX = 220;
-export const HAZARDS = { rock:{ w:46 }, wide:{ w:92 }, beam:{ w:64 }, drone:{ w:50 }, wall:{ w:58, hp:2 }, cactus:{ w:44 }, pit:{ w:210 } };
+export const HAZARDS = { rock:{ w:46 }, beam:{ w:64 }, drone:{ w:50 }, wall:{ w:58, hp:2 }, cactus:{ w:44 }, pit:{ w:210 } };
 export const raceSpeed = (t) => Math.min(860, 400 + t * 6);
 
 // The first jump reaches 185 high. A second one in the air reaches up to 296, which still fits in half a screen.
@@ -20,7 +20,6 @@ export function fall(l, dt) {
 export function boxOf(o) {
   const w = o.w / 2;
   if (o.type === 'rock') return [o.x - w, o.x + w, 0, 48];
-  if (o.type === 'wide') return [o.x - w, o.x + w, 0, 42];
   if (o.type === 'beam') return [o.x - w, o.x + w, 64, 999];
   if (o.type === 'drone') return [o.x - w, o.x + w, 50, 100];
   if (o.type === 'wall') return [o.x - w, o.x + w, 0, 280];

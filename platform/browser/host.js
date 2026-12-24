@@ -22,8 +22,7 @@ $('tvhelp').onclick = () => openTvHelp(state.urls[address] || '');
 // ----- Lobby -----
 function drawGames(s) {
   $('games').hidden = s.phase !== LOBBY; if (s.phase !== LOBBY) return;
-  // Every game's main entry comes first, then the extra ways to play.
-  const menu = [...games.map((g) => g.menu[0]), ...games.flatMap((g) => g.menu.slice(1))];
+  const menu = games.flatMap((g) => g.menu);
   if (!$('games').children.length) $('games').append(...menu.map(({ which, name, about, players }) => {
     const b = el('button', '', 'game'), count = el('span', '', 'count'); b.type = 'button'; b.id = 'game-' + which; b.onclick = () => post('start', { which });
     count.append(el('strong', players), el('span', '', 'need')); b.append(el('b', name), count, el('span', about, 'about')); return b;
@@ -32,7 +31,6 @@ function drawGames(s) {
   menu.forEach((m, i) => {
     const least = TV && m.minOnTv ? m.minOnTv : m.min, need = least - (m.helpersCount ? all : big), b = $('games').children[i];
     b.disabled = need > 0; b.querySelector('.need').textContent = need > 0 ? 'Needs ' + need + ' more' : m.extra;
-    if (TV && m.needsKeyboard) { b.disabled = true; b.querySelector('.need').textContent = 'needs a keyboard'; }
   });
 }
 
@@ -101,7 +99,7 @@ function render() {
   const end = game?.endButton?.(s); $('end').textContent = end ? end.label : ''; $('end').onclick = end ? end.click : null;
   if (live) cv.setAttribute('aria-label', game.menu[0].name + ' game');
   $('controls').hidden = lobby; drawGames(s); $('away').hidden = true; $('tvhelp').hidden = TV || !lobby;
-  $('people').replaceChildren(...(game?.people?.(s) || (game?.rank?.(s) || s.players).map((p) => personLine(s, p, game))));
+  $('people').replaceChildren(...(game?.rank?.(s) || s.players).map((p) => personLine(s, p, game)));
   // Every game hears about every change, so a game that just ended can clear up.
   for (const each of games) each.update?.(s);
   pauseState(s); status();

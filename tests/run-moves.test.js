@@ -41,7 +41,7 @@ test('a cactus needs the double jump, and a pit can be cleared at any speed', ()
 });
 
 test('there is always time for the next obstacle after a cactus or a pit', () => {
-  for (const speed of [SLOW, FAST]) for (const first of ['cactus', 'pit']) for (const next of ['rock', 'wide', 'beam', 'drone', 'cactus', 'pit']) {
+  for (const speed of [SLOW, FAST]) for (const first of ['cactus', 'pit']) for (const next of ['rock', 'beam', 'drone', 'cactus', 'pit']) {
     // The smallest gap that can come up late in a race.
     const gap = gapBefore(999, next, first, () => 0), both = [[first, 1], [next, 1 + gap]];
     const low = next === 'beam' || next === 'drone';

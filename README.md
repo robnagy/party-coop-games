@@ -83,7 +83,7 @@ Counting and colours for a child of about 3, with grown-ups helping.
 </td>
 <td width="50%" valign="top">
 
-No phones around? **Spaceship practice** uses the laptop's keyboard: arrow keys to fly, Space for the laser, S for the shield and A for the magnet.
+No phones around? **Dodge duel** also works on the laptop's keyboard: ↑ to jump, ↓ to duck and → to shoot. A second player can join with W, S and D.
 
 Young children can join as a **little helper**. They get one big star to tap, and they can feed the monster.
 </td>
