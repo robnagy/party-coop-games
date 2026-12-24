@@ -34,11 +34,11 @@ Press Ctrl+C in the terminal to stop. There are no packages to install.
 Fly one ship together. Each phone controls one or more parts, such as the engine or the laser, and the jobs keep swapping. If the ship is wrecked, everyone taps to save it.
 </td>
 <td width="50%" valign="top">
-<img src="docs/dodge-duel.webp" alt="Two runners on a split screen, and a phone with Jump, Duck and Shoot buttons">
+<img src="docs/dodge-duel.webp" alt="Two runners jumping over a pit on a split screen, and a phone with Jump, Duck and Shoot buttons">
 
 **Dodge duel** · 1 or 2 players, others take turns
 
-Jump, duck and shoot in a split-screen race. The last one standing wins.
+Jump, duck and shoot in a split-screen race. Jump again in the air to clear the tallest obstacles. The last one standing wins.
 </td>
 </tr>
 <tr>

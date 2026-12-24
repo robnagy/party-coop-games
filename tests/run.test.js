@@ -12,6 +12,10 @@ test('two runners race, and the winner is counted', async (t) => {
   // A tap so quick that the button is up again when the message leaves still counts.
   await ann.post('hold', { seq: 1, held: [], presses: { jump: 1, shoot: 0 } });
   await host.message((m) => m.run?.seat === 0 && m.run.jump && !m.run.shoot);
+  // The second press of a double jump gets its own message.
+  await ann.post('hold', { seq: 2, held: [], presses: { jump: 2, shoot: 0 } });
+  await wait(100);
+  assert.equal(host.messages.filter((m) => m.run?.seat === 0 && m.run.jump).length, 2);
   await bob.post('hold', { seq: 1, held: ['duck'], presses: { jump: 0, shoot: 0 } });
   await host.message((m) => m.run?.seat === 1 && m.run.held?.duck);
   await host.post('runhit', { seat: 1 });

@@ -5,16 +5,16 @@ import { TV, post, state } from '../../../platform/browser/session.js';
 import { beep } from '../../../platform/browser/sound.js';
 import { H, W, cv, fit, g, rnd, words } from '../../../platform/browser/canvas.js';
 import { tag } from '../../../platform/browser/host.js';
+import { HAZARDS, RX, boxOf, fall, gapBefore, jump, raceSpeed, touches } from './moves.js';
 import game from '../game.js';
 
-const RUNCOLOR = ['#ffc23d', '#6cc8ff'], LH = 450, GROUND = 380, RX = 220;
+const RUNCOLOR = ['#ffc23d', '#6cc8ff'], LH = 450, GROUND = 380;
 const RUNKEYS = [{ ArrowUp:'jump', ArrowDown:'duck', ArrowRight:'shoot' }, { KeyW:'jump', KeyS:'duck', KeyD:'shoot' }];
-const HAZARDS = { rock:{ w:46 }, wide:{ w:92 }, beam:{ w:64 }, drone:{ w:50 }, wall:{ w:58, hp:2 } };
 let race = null;
 function newRace(s) {
-  const lane = () => ({ y:0, vy:0, duck:false, fire:false, cool:0, hearts:s.run.hearts, safe:0, i:0, extra:0, nextIn:1, balloonIn:0, items:[], shots:[], bits:[], hits:0, note:'', noteFor:0 });
+  const lane = () => ({ y:0, vy:0, jumps:0, duck:false, fire:false, cool:0, hearts:s.run.hearts, safe:0, i:0, extra:0, nextIn:1, balloonIn:0, items:[], shots:[], bits:[], hits:0, note:'', noteFor:0 });
   // Every race opens in a new order and favours different obstacles.
-  const opening = ['rock', 'beam', 'drone', 'wall'].sort(() => Math.random() - .5), mix = { rock:.27, wide:.15, beam:.25, drone:.2, wall:.13 };
+  const opening = ['rock', 'beam', 'drone', 'wall', 'cactus', 'pit'].sort(() => Math.random() - .5), mix = { rock:.22, wide:.12, beam:.21, drone:.17, wall:.1, cactus:.09, pit:.09 };
   for (const type of Object.keys(mix)) mix[type] *= rnd(.35, 1.9);
   race = { n:s.run.n, startsAt:clock() + Math.max(1500, s.run.startsIn), t:0, far:rnd(0, 4000), over:false, opening, mix, course:[], newLane:lane, lanes:s.run.seats.map(lane) };
 }
@@ -23,43 +23,36 @@ function anyHazard() {
   for (const [type, share] of Object.entries(race.mix)) { roll -= share; if (roll <= 0) return type; }
   return 'rock';
 }
-const raceSpeed = (t) => Math.min(860, 400 + t * 6);
 // Both runners read the same list, so the course is equally hard for each.
 function courseItem(i) {
   while (race.course.length <= i) {
     const n = race.course.length, type = race.opening[n] || anyHazard();
-    const gap = n < 5 ? rnd(1.5, 1.9) : Math.max(.8, 1.3 - n * .008) + Math.random() * (Math.random() < .2 ? .9 : .4);
-    race.course.push({ type, gap:gap + (type === 'wall' ? .45 : 0), balloon:n > 3 && Math.random() < .24 });
+    race.course.push({ type, gap:gapBefore(n, type, race.course[n - 1]?.type), balloon:n > 3 && Math.random() < .24 });
   }
   return race.course[i];
 }
 function laneNote(l, text, time) { l.note = text; l.noteFor = time; }
 function laneBurst(l, x, y, color, n) { for (let i = 0; i < n; i++) { const a = rnd(0, 7), v = rnd(50, 260); l.bits.push({ x, y, vx:Math.cos(a) * v, vy:Math.sin(a) * v, life:rnd(.3, .7), color }); } }
-function runnerJump(l) { if (l.y <= 0) { l.vy = 980; l.y = .1; beep(300, 620, .14, 'sine', .08); } }
-function boxOf(o) {
-  const w = o.w / 2;
-  if (o.type === 'rock') return [o.x - w, o.x + w, 0, 48];
-  if (o.type === 'wide') return [o.x - w, o.x + w, 0, 42];
-  if (o.type === 'beam') return [o.x - w, o.x + w, 64, 999];
-  if (o.type === 'drone') return [o.x - w, o.x + w, 50, 100];
-  if (o.type === 'wall') return [o.x - w, o.x + w, 0, 280];
-  return [o.x - 26, o.x + 26, 150, 215];
+function runnerJump(l) {
+  const which = jump(l);
+  if (which === 1) beep(300, 620, .14, 'sine', .08);
+  if (which === 2) { beep(480, 960, .16, 'sine', .08); laneBurst(l, RX, l.y, '#fff', 9); }
 }
 function stepLane(l, seat, dt) {
   const v = raceSpeed(race.t), rival = race.lanes[1 - seat];
-  if (l.y > 0 || l.vy > 0) { l.vy -= (l.duck ? 6200 : 2600) * dt; l.y += l.vy * dt; if (l.y <= 0) { l.y = 0; l.vy = 0; } }
+  fall(l, dt);
   l.cool -= dt; l.safe -= dt; l.noteFor -= dt; l.nextIn -= dt;
   if (l.fire && l.cool <= 0) { l.cool = .3; l.shots.push({ x:RX + 34, y:l.y + (l.duck ? 26 : 56) }); beep(880, 300, .09, 'square', .035); }
   if (l.nextIn <= 0) {
     // A prank drone takes a place of its own, so it can never make the course impossible.
     const item = l.extra > 0 ? { type:'drone', gap:1, prank:true } : courseItem(l.i++);
     if (item.prank) l.extra -= 1;
-    l.items.push({ type:item.type, prank:item.prank, x:W + 70, w:HAZARDS[item.type].w, hp:HAZARDS[item.type].hp || 1 });
+    l.items.push({ type:item.type, prank:item.prank, x:W + 130, w:HAZARDS[item.type].w, hp:HAZARDS[item.type].hp || 1 });
     // The space before the next one is what counts, so look ahead.
     l.nextIn = l.extra > 0 ? 1 : courseItem(l.i).gap;
     if (item.balloon) l.balloonIn = l.nextIn / 2;
   }
-  if (l.balloonIn > 0) { l.balloonIn -= dt; if (l.balloonIn <= 0) l.items.push({ type:'balloon', x:W + 70, w:52, hp:1 }); }
+  if (l.balloonIn > 0) { l.balloonIn -= dt; if (l.balloonIn <= 0) l.items.push({ type:'balloon', x:W + 130, w:52, hp:1 }); }
   for (const o of l.items) o.x -= v * dt;
   for (const b of l.shots) {
     b.x += 1150 * dt;
@@ -67,7 +60,7 @@ function stepLane(l, seat, dt) {
       const [x1, x2, y1, y2] = boxOf(o);
       if (b.gone || o.gone || b.x < x1 || b.x > x2 + 30 || b.y < y1 - 6 || b.y > y2 + 6) continue;
       b.gone = true;
-      if (o.type === 'rock' || o.type === 'wide' || o.type === 'beam') continue;
+      if (!['drone', 'wall', 'balloon'].includes(o.type)) continue;
       o.hp -= 1; laneBurst(l, o.x, (y1 + Math.min(y2, 200)) / 2, '#fff4dc', 5);
       if (o.hp > 0) { beep(240, 160, .08, 'triangle', .08); continue; }
       o.gone = true; l.hits += 1; laneBurst(l, o.x, (y1 + Math.min(y2, 200)) / 2, o.type === 'balloon' ? '#ff7b88' : '#ffc23d', 16);
@@ -78,15 +71,13 @@ function stepLane(l, seat, dt) {
       else beep(220, 70, .18, 'triangle', .12);
     }
   }
-  const top = l.y + (l.duck ? 46 : 88);
   for (const o of l.items) {
     if (o.gone || o.type === 'balloon' || l.safe > 0) continue;
-    const [x1, x2, y1, y2] = boxOf(o);
-    if (RX + 17 < x1 + 5 || RX - 17 > x2 - 5 || top < y1 + 4 || l.y > y2 - 5) continue;
+    if (!touches(l, o)) continue;
     l.hearts -= 1; l.safe = 1.3; if (o.type === 'drone' || o.type === 'wall') o.gone = true;
     laneBurst(l, RX, l.y + 45, '#ff7b88', 18); beep(170, 45, .35, 'sawtooth', .1); post('runhit', { seat });
   }
-  l.items = l.items.filter((o) => !o.gone && o.x > -90); l.shots = l.shots.filter((b) => !b.gone && b.x < W + 40);
+  l.items = l.items.filter((o) => !o.gone && o.x > -130); l.shots = l.shots.filter((b) => !b.gone && b.x < W + 40);
   for (const b of l.bits) { b.x += b.vx * dt; b.y += b.vy * dt; b.life -= dt; } l.bits = l.bits.filter((b) => b.life > 0);
 }
 function stepRace(dt) {
@@ -118,6 +109,17 @@ function drawItem(o) {
   } else if (o.type === 'beam') {
     g.fillStyle = '#d93a2b'; g.fillRect(x - 32, -400, 64, G - 64 + 400); g.strokeRect(x - 32, -400, 64, G - 64 + 400);
     g.fillStyle = '#fff4dc'; for (let y = -400; y < G - 100; y += 70) { g.beginPath(); g.moveTo(x - 30, y + 26); g.lineTo(x + 30, y); g.lineTo(x + 30, y + 24); g.lineTo(x - 30, y + 50); g.fill(); }
+  } else if (o.type === 'cactus') {
+    const arm = (side, from, up) => { g.beginPath(); g.moveTo(x, G - from); g.lineTo(x + side * 34, G - from); g.lineTo(x + side * 34, G - from - up); g.stroke(); };
+    g.lineCap = 'round';
+    for (const [color, wider] of [['#17233c', 10], ['#3aa655', 0]]) {
+      g.strokeStyle = color; g.lineWidth = 16 + wider; arm(-1, 70, 44); arm(1, 104, 46);
+      g.lineWidth = 32 + wider; g.beginPath(); g.moveTo(x, G - 4); g.lineTo(x, G - 184); g.stroke();
+    }
+    g.fillStyle = '#17233c'; for (let y = 30; y < 190; y += 34) g.fillRect(x - 2 + (y % 4 ? 7 : -7), G - y, 4, 10);
+  } else if (o.type === 'pit') {
+    const w = o.w / 2; g.fillStyle = '#17233c'; g.fillRect(x - w, G, o.w, 600);
+    g.fillStyle = '#ffc23d'; g.fillRect(x - w - 14, G, 14, 12); g.fillRect(x + w, G, 14, 12);
   } else if (o.type === 'drone') {
     const y = G - 75 + Math.sin(race.t * 9) * 3; g.fillStyle = o.prank ? '#c9a2ff' : '#e9edf5';
     g.beginPath(); g.ellipse(x, y, 28, 20, 0, 0, 7); g.fill(); g.stroke(); g.fillStyle = '#d93a2b'; g.beginPath(); g.arc(x - 12, y, 6, 0, 7); g.fill();
@@ -158,8 +160,9 @@ function drawRace() {
       const s = state.run.seats[seat];
       words(s.keyboard ? (seat ? 'Keys: W jump, S duck, D shoot' : 'Keys: ↑ jump, ↓ duck, → shoot') : 'Jump, duck and shoot on your phone', W / 2, 150, 40, '#17233c', 'center');
       words('Shoot crates and drones. ' + (solo ? 'Shoot a balloon to win back a heart.' : 'Shoot a balloon to prank your rival.'), W / 2, 200, 28, '#17233c', 'center');
-      if (solo && !TV) words('Second player? Press W to join on the keyboard.', W / 2, 242, 28, '#17233c', 'center');
-      words(wait, W / 2, solo ? 360 : 310, 90, '#d93a2b', 'center');
+      words('Jump again in the air to clear a cactus or a wide pit.', W / 2, 238, 28, '#17233c', 'center');
+      if (solo && !TV) words('Second player? Press W to join on the keyboard.', W / 2, 276, 28, '#17233c', 'center');
+      words(wait, W / 2, solo ? 370 : 330, 90, '#d93a2b', 'center');
     } else if (l.noteFor > 0) words(l.note, W / 2, 120, 46, '#17233c', 'center');
     g.restore();
   });
