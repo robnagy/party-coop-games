@@ -1,7 +1,7 @@
 // A TV's browser opens /tv and shows a code. Someone at the laptop has to allow it.
 // Only one screen runs the game at a time, because the action games are worked out on that screen.
 import crypto from 'node:crypto';
-import { hostStreams, phaseInfo } from './state.js';
+import { hostStreams, mainScreen, phaseInfo } from './state.js';
 import { broadcast, hostView, send } from './broadcast.js';
 import { pauseGame, toLobby } from './flow.js';
 import { newId } from './util.js';
@@ -27,7 +27,7 @@ function useScreen(role) {
     if (phaseInfo().live) toLobby();
     tv.active = role;
   }
-  hostStreams.clear();
+  hostStreams.clear(); mainScreen.buttons = [];
   for (const x of screens) if (x.role === role) hostStreams.add(x.res); else send(x.res, { away: role });
   broadcast();
 }

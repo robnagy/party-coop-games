@@ -4,12 +4,13 @@ import { id, post, setId } from './link.js';
 import { buzz, flash } from './effects.js';
 import { forgetHeld, letGo } from './pad.js';
 import { starButton } from './helper.js';
+import { drawAdmin } from './admin.js';
 import { showTitle } from './title.js';
 import { reloadIfChanged } from './version.js';
 import { LOBBY, indexPhases } from '../phases.js';
 
 export const main = $('main');
-let phases = indexPhases([]), paused = false, stream, shown = '', endsAt = 0, clockLabel = '', myJobs = '';
+let phases = indexPhases([]), paused = false, stream, shown = '', endsAt = 0, clockLabel = '', myJobs = '', wasAdmin = false;
 
 function connect() {
   if (stream) stream.close();
@@ -61,7 +62,7 @@ export function alertPlayer() { buzz([70, 60, 70]); flash('#ffffff'); }
 // ----- Settings -----
 function askLeave(on) { $('sure').hidden = !on; $('leave').hidden = on; if (on) $('leaveno').focus(); }
 $('fxopen').onclick = () => {
-  letGo(); askLeave(false); $('renamed').textContent = ''; $('newname').value = $('who').textContent; $('fx').showModal();
+  letGo(); askLeave(false); $('renamed').textContent = ''; $('newname').value = $('who').textContent; $('fx').showModal(); $('fx').scrollTop = 0;
 };
 $('renameform').onsubmit = async (e) => {
   e.preventDefault(); const out = await post('rename', { name:$('newname').value });
@@ -89,10 +90,13 @@ function joinForm() {
   });
   f.insertBefore(row, f.querySelector('button')); main.append(f);
 }
-export function waiting(s) { message("You're in, " + s.name, 'Watch the big screen. The game starts soon.'); }
+export function waiting(s) { message("You're in, " + s.name, s.admin ? 'You can use the main screen from here: tap Controls at the top.' : 'Watch the big screen. The game starts soon.'); }
 function render(s) {
   const joined = s.phase !== 'join', game = joined ? phases.get(s.phase).game : null;
   showTitle(game);
+  drawAdmin(s.admin);
+  if (s.admin && !wasAdmin) alertPlayer();
+  wasAdmin = !!s.admin;
   main.className = game?.mainClass?.(s) || '';
   // Some screens change too often for a simple key, so the game draws those by itself.
   if (game?.drawAll?.(s)) return;
@@ -102,7 +106,7 @@ function render(s) {
   myJobs = jobsNow;
   if (!joined && $('fx').open) $('fx').close();
   setHeader({ hidden:!joined, name:s.name, msLeft:s.msLeft, ...game?.header?.(s) });
-  const key = JSON.stringify([s.phase, s.phase === LOBBY ? s.name : 0, game?.key?.(s)]);
+  const key = JSON.stringify([s.phase, s.phase === LOBBY ? [s.name, !!s.admin] : 0, game?.key?.(s)]);
   if (!needsDrawing(key, game?.bodyClass?.(s))) return;
   forgetHeld(); scrollTo(0, 0);
   if (!joined) joinForm(); else if (!game) waiting(s); else game.draw(s);

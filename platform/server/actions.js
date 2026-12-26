@@ -1,6 +1,6 @@
 // Everything a phone or the main screen can ask for. An action that returns nothing answers { ok: true }.
-import { players, games, phaseInfo, currentGame } from './state.js';
-import { broadcast, send } from './broadcast.js';
+import { players, games, mainScreen, phaseInfo, currentGame } from './state.js';
+import { broadcast, phoneView, send, sendToHost, sendToPhone } from './broadcast.js';
 import { again, pauseGame, resumeGame, start, toLobby } from './flow.js';
 import { isPaused } from './clock.js';
 import { nameTaken } from './players.js';
@@ -14,12 +14,13 @@ function removePlayer(p) {
   for (const res of p.streams) { send(res, { phase: 'join' }); res.end(); }
   broadcast();
 }
+const removeByKey = (key) => { for (const p of [...players.values()]) if (p.key === key) removePlayer(p); };
 function join({ name, helper }) {
   name = clean(name, 16);
   if (!name) return { error: 'Type a name first.' };
   if (nameTaken(name)) return { error: 'Someone already has that name.' };
   if (players.size >= 60) return { error: 'The room is full.' };
-  const p = { id: newId(), key: newId(), name, helper: helper === true, streams: new Set(), lastSeen: Date.now(), ...newControls() };
+  const p = { id: newId(), key: newId(), name, helper: helper === true, admin: false, streams: new Set(), lastSeen: Date.now(), ...newControls() };
   for (const game of games) if (game.newPlayer) p[game.id] = game.newPlayer();
   players.set(p.id, p);
   broadcast();
@@ -52,6 +53,16 @@ const phoneActions = {
     currentGame()?.onStar?.(p);
   },
   again(p) { if (!p.helper) again(); },
+  // Some buttons do their work on the main screen itself, so that screen presses them.
+  press(p, { button, label }) {
+    if (!p.admin) return { error: 'You are not an admin.' };
+    if (!mainScreen.buttons.some((b) => b.id === button && b.label === label && !b.disabled)) return { error: 'That button has changed.' };
+    sendToHost({ press: { id: button, label } });
+  },
+  kick(p, { key }) {
+    if (!p.admin) return { error: 'You are not an admin.' };
+    if (key !== p.key) removeByKey(key);
+  },
 };
 const hostActions = {
   ...screenActions,
@@ -59,7 +70,16 @@ const hostActions = {
   resume() { resumeGame(); },
   start({ which }) { start(which); },
   lobby() { if (phaseInfo().over || phaseInfo().stoppable) toLobby(); },
-  remove({ key }) { for (const p of [...players.values()]) if (p.key === key) removePlayer(p); },
+  remove({ key }) { removeByKey(key); },
+  admin({ key, on }) {
+    for (const p of players.values()) if (p.key === key && !p.helper) p.admin = on === true;
+    broadcast();
+  },
+  buttons({ list }) {
+    if (!Array.isArray(list)) return;
+    mainScreen.buttons = list;
+    for (const p of players.values()) if (p.admin) sendToPhone(p, phoneView(p));
+  },
 };
 const blockedByPause = new Set(['hold', 'star']);
 const ANY_SCREEN = Object.keys(screenActions); // these also work on a screen that isn't running the game

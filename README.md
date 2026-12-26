@@ -98,6 +98,10 @@ Young children can join as a **little helper**. They get one big star to tap, an
 
 Keep the laptop on, because it still runs the game.
 
+## Run the games from a phone
+
+In the lobby, click **Admin** next to a player's name on the main screen. That player can then start, pause, skip and stop games from their phone, and remove players, under **Controls** at the top. Click **Admin** again to turn it off.
+
 ## If a phone can't join
 
 - Check that the phone is on the same wifi as the laptop. Guest wifi often stops devices from reaching each other.

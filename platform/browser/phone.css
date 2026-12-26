@@ -10,6 +10,7 @@ dialog h2 { font-size:26px; margin-bottom:10px; } dialog label { display:flex; a
 dialog .row { display:flex; gap:10px; } dialog .row > * { flex:1; min-width:0; } #renameform button { flex:none; width:auto; } #renameform label { padding:0 0 6px; } #renamed { min-height:1.4em; margin:6px 0 4px; }
 dialog .plain { background:none; color:var(--ink); box-shadow:inset 0 0 0 3px var(--ink); } #leave { margin-top:12px; } #sure { margin-top:16px; }
 dialog input[type=checkbox] { width:28px; height:28px; margin:0; accent-color:var(--sea); flex:none; } dialog p { font-size:16px; margin-bottom:14px; }
+#admin { margin-bottom:24px; } #adminbuttons,#adminpeople { display:grid; gap:10px; } #admin .error { margin:6px 0; } #admin summary { padding:8px 0; font-size:18px; } #admin button { overflow-wrap:anywhere; }
 #pausedcover { position:fixed; inset:52px 0 0; z-index:3; display:grid; place-items:center; background:rgba(23,35,60,.88); color:#fff; font-size:44px; font-weight:800; touch-action:none; }
 #flash { position:fixed; inset:0; pointer-events:none; opacity:0; z-index:5; }
 .helper { background:var(--ink); overflow:hidden; } .helper main { max-width:none; padding:0; }

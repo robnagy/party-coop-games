@@ -13,7 +13,7 @@ let games = [], phases = indexPhases([]), address = 0, drawn = null;
 const phaseNow = () => phases.get(state.phase);
 
 function goAway(where) {
-  setState(null); hush(); showTitle(null);
+  setState(null); told = ''; hush(); showTitle(null);
   for (const game of games) game.goAway?.();
   showAway(where);
 }
@@ -78,12 +78,17 @@ function personLine(s, p, game) {
   const li = el('li', '', p.here ? '' : 'away');
   li.append(el('span', p.name + (p.here ? '' : ' (away)'), 'name'));
   if (p.helper) li.append(tag('★ Helper', '#ffc23d', true));
+  if (state.phase === LOBBY && !p.helper) {
+    const admin = tag('Admin', '#ffc23d', p.admin, 'button'); admin.classList.add('admin'); admin.setAttribute('aria-pressed', p.admin);
+    admin.title = p.admin ? 'Stop ' + p.name + ' using this screen from their phone' : 'Let ' + p.name + ' use this screen from their phone';
+    admin.onclick = () => post('admin', { key:p.key, on:!p.admin }); li.append(admin);
+  }
   const kick = el('button', '✕', 'kick'); kick.setAttribute('aria-label', 'Remove ' + p.name); kick.title = 'Remove ' + p.name;
   kick.onclick = () => post('remove', { key:p.key }); li.append(kick);
   if (game?.personTags) li.append(...game.personTags(s, p));
   return li;
 }
-export function tag(text, color, on) { const c = el('span', text, on ? 'job on' : 'job'); c.style.setProperty('--c', color); return c; }
+export function tag(text, color, on, kind = 'span') { const c = el(kind, text, on ? 'job on' : 'job'); c.style.setProperty('--c', color); return c; }
 function render() {
   const s = state, { game, live, over } = phaseNow(), lobby = s.phase === LOBBY;
   document.body.className = lobby ? 'lobby' : live ? 'arcade' : game.bodyClass?.(s) || '';
@@ -105,8 +110,23 @@ function render() {
   $('people').replaceChildren(...(game?.rank?.(s) || s.players).map((p) => personLine(s, p, game)));
   // Every game hears about every change, so a game that just ended can clear up.
   for (const each of games) each.update?.(s);
-  pauseState(s); status();
+  pauseState(s); status(); tellButtons();
 }
+
+// ----- Admins -----
+// An admin's phone shows the same buttons as this screen, and this screen presses them.
+let told = '', telling = false;
+const labelOf = (b) => (b.querySelector('b') || b).textContent.replace(' (P)', '');
+const buttonsNow = () => (state.phase === LOBBY ? [...$('games').children] : ['next', 'skip', 'alt', 'end', 'pause'].map($)).filter((b) => !b.hidden && b.textContent);
+// One message at a time, so an older list can't arrive last.
+async function tellButtons() {
+  if (telling || !state) return;
+  const list = buttonsNow().map((b) => ({ id:b.id, label:labelOf(b), disabled:b.disabled })), key = JSON.stringify(list);
+  if (key === told) return;
+  told = key; telling = true; await post('buttons', { list }); telling = false;
+  tellButtons();
+}
+function press({ id, label }) { buttonsNow().find((b) => b.id === id && labelOf(b) === label)?.click(); }
 
 // Each game beeps for its own countdown, at most once for every second.
 let lastBeat = '';
@@ -130,11 +150,13 @@ export function start(list) {
   requestAnimationFrame(frame); setInterval(beat, 100);
   const stream = new EventSource('/host/events');
   reloadIfChanged(stream);
+  stream.onopen = () => { told = ''; };
   stream.onmessage = (e) => {
     const data = JSON.parse(e.data);
     if (data.ask !== undefined) { askState(data.ask); return; }
     if (data.away) { goAway(data.away); return; }
     if (data.phase) { freeze(data.paused); if (data.paused) hush(); setState(data); render(); return; }
+    if (data.press) { if (state) press(data.press); return; }
     // Small messages in between, such as a button press, go straight to the game.
     if (state) phaseNow().game?.message?.(data);
   };

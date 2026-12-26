@@ -14,7 +14,7 @@ h1 { font-size:clamp(38px,5.4vw,104px); } #status { font-weight:700; color:var(-
 #people { list-style:none; margin:0; padding:0; display:flex; flex-direction:column; gap:6px; }
 #people li { display:flex; align-items:center; gap:10px; } #people .name { flex:1; overflow-wrap:anywhere; }
 .away { opacity:.5; } .done { color:var(--sun); }
-.kick { background:none; padding:2px 8px; font-size:16px; opacity:.65; } .kick:hover { opacity:1; }
+button.admin { background:none; padding:2px 10px; } button.admin.on { background:var(--c); } .kick { background:none; padding:2px 8px; font-size:16px; opacity:.65; } .kick:hover { opacity:1; }
 #answers { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr)); gap:16px; }
 .card { background:var(--card); border:3px solid var(--ink); border-radius:14px; padding:18px; font-weight:700; overflow-wrap:anywhere; }
 .card.top { background:var(--sun); } .card small { display:block; margin-top:8px; font-weight:400; }

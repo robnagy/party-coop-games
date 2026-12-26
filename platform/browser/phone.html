@@ -3,7 +3,7 @@
 <style>
 <!--styles--></style></head><body>
 <header id="top" hidden><span id="who"></span><span id="clock"></span><span id="points"></span><button id="fxopen" type="button">Settings</button></header>
-<dialog id="fx" aria-labelledby="fxtitle"><h2 id="fxtitle">Settings</h2>
+<dialog id="fx" aria-labelledby="fxtitle"><div id="admin" hidden><h2>Main screen</h2><div id="adminbuttons"></div><p id="adminnote" class="error" role="alert"></p><details id="adminkick"><summary>Remove a player</summary><div id="adminpeople"></div></details></div><h2 id="fxtitle">Settings</h2>
 <form id="renameform"><label for="newname">Your name</label><div class="row"><input id="newname" type="text" maxlength="16" autocomplete="off"><button>Save</button></div><p id="renamed" role="status"></p></form>
 <label><input type="checkbox" id="fxflash">Screen flashes</label><label id="fxbuzzrow"><input type="checkbox" id="fxbuzz">Vibration</label>
 <p id="nobuzz" hidden>This phone's browser can't vibrate.</p><form method="dialog"><button id="fxdone" autofocus>Done</button></form>
