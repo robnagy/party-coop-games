@@ -1,11 +1,11 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { HAZARDS, RX, fall, gapBefore, jump, raceSpeed, touches } from '../games/run/browser/moves.js';
+import { HAZARDS, RX, bounce, fall, gapBefore, jump, landsOn, raceSpeed, touches } from '../games/run/browser/moves.js';
 
 const DT = 1 / 60, SLOW = raceSpeed(0), FAST = raceSpeed(999), steps = (from, to) => Array.from({ length: Math.round((to - from) / .05) + 1 }, (_, i) => from + i * .05);
 // Runs past obstacles that reach the runner after the given seconds, and says if none was touched.
 function clears(speed, obstacles, { jumps = [], ducks = [] }) {
-  const l = { y: 0, vy: 0, jumps: 0, duck: false }, items = obstacles.map(([type, at]) => ({ type, w: HAZARDS[type].w, x: RX + at * speed })), todo = [...jumps];
+  const l = { y: 0, vy: 0, jumps: 0, duck: false }, items = obstacles.map(([type, at]) => ({ type, w: HAZARDS[type]?.w ?? 60, x: RX + at * speed })), todo = [...jumps];
   for (let t = 0; t < obstacles.at(-1)[1] + .5; t += DT) {
     l.duck = ducks.some(([from, to]) => t >= from && t < to);
     if (todo.length && t >= todo[0]) { todo.shift(); jump(l); }
@@ -51,5 +51,36 @@ test('there is always time for the next obstacle after a cactus or a pit', () =>
       return steps(1, 1 + gap).some((c) => steps(1, c).some((d) => clears(speed, both, { jumps: [...start, c, ...(next === 'cactus' ? [c + .3] : [])], ducks: [[d, c]] })));
     }));
     assert.ok(ok, `${next} after ${first} at speed ${speed}`);
+  }
+});
+
+test('coming down on a drone squashes it, but running or jumping up into it does not', () => {
+  // Says how the runner first meets a drone that arrives after one second.
+  const meets = (speed, at) => {
+    const l = { y: 0, vy: 0, jumps: 0, duck: false }, o = { type: 'drone', w: HAZARDS.drone.w, x: RX + speed };
+    let jumped = false;
+    for (let t = 0; t < 1.5; t += DT) {
+      if (!jumped && t >= at) { jump(l); jumped = true; }
+      fall(l, DT); o.x -= speed * DT;
+      if (touches(l, o)) return landsOn(l, o) ? 'lands' : 'hit';
+    }
+    return 'misses';
+  };
+  for (const speed of [SLOW, FAST]) {
+    assert.ok(steps(0, 1).some((at) => meets(speed, at) === 'lands'), `can land at ${speed}`);
+    assert.equal(meets(speed, 9), 'hit');
+    assert.equal(meets(speed, .95), 'hit');
+  }
+  const l = { y: 90, vy: -600, jumps: 2, duck: false };
+  bounce(l); fall(l, DT);
+  assert.ok(l.y > 90);
+  assert.equal(jump(l), 2);
+  assert.equal(jump(l), 0);
+});
+
+test('a heart needs a jump, and one at the top of the jump is caught', () => {
+  for (const speed of [SLOW, FAST]) {
+    assert.ok(clears(speed, [['heart', 1]], {}));
+    for (const at of [.4, .5, .6, .7]) assert.ok(!clears(speed, [['heart', 1]], { jumps: [at] }), `jump at ${at}`);
   }
 });

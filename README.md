@@ -38,7 +38,7 @@ Fly one ship together. Each phone controls one or more parts, such as the engine
 
 **Dodge duel** · 1 or 2 players, others take turns
 
-Jump, duck and shoot in a split-screen race. Jump again in the air to clear the tallest obstacles. The last one standing wins.
+Jump, duck and shoot in a split-screen race. Jump again in the air to clear the tallest obstacles, land on drones to squash them, and grab the rare hearts. The last one standing wins.
 </td>
 </tr>
 <tr>
