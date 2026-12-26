@@ -59,7 +59,7 @@ Everyone writes a funny answer to the same prompt, then votes for the best.
 </tr>
 <tr>
 <td width="50%" valign="top">
-<img src="docs/draw-and-guess.webp" alt="A drawing of a snowman with everyone's guesses, and the phone it is being drawn on">
+<img src="docs/draw-and-guess.webp" alt="A drawing of a snow globe with everyone's guesses, and the phone it is being drawn on">
 
 **Draw and guess** · 3 to 12 players, more can guess
 
