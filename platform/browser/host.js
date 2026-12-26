@@ -7,6 +7,7 @@ import { cv, takeResized } from './canvas.js';
 import { askState, openTvHelp, showAway, useRemote } from './tv.js';
 import { showTitle } from './title.js';
 import { reloadIfChanged } from './version.js';
+import { countFrame, gameStarted, skipFrame } from './timing.js';
 import { LOBBY, indexPhases } from '../phases.js';
 
 let games = [], phases = indexPhases([]), address = 0, drawn = null;
@@ -141,8 +142,10 @@ function frame(t) {
   requestAnimationFrame(frame);
   const dt = Math.min(.05, (t - last) / 1000); last = t;
   const resized = takeResized();
-  if (!state || (state.paused && !resized)) return;
+  if (!state || (state.paused && !resized)) { skipFrame(); return; }
+  const from = performance.now();
   phaseNow().game?.frame?.(dt, !frozenAt);
+  if (TV && phaseNow().live && !frozenAt) countFrame(t, performance.now() - from); else skipFrame();
 }
 
 export function start(list) {
@@ -155,7 +158,7 @@ export function start(list) {
     const data = JSON.parse(e.data);
     if (data.ask !== undefined) { askState(data.ask); return; }
     if (data.away) { goAway(data.away); return; }
-    if (data.phase) { freeze(data.paused); if (data.paused) hush(); setState(data); render(); return; }
+    if (data.phase) { freeze(data.paused); if (data.paused) hush(); const was = state && phaseNow().live; setState(data); if (!was && phaseNow().live) gameStarted(); render(); return; }
     if (data.press) { if (state) press(data.press); return; }
     // Small messages in between, such as a button press, go straight to the game.
     if (state) phaseNow().game?.message?.(data);
