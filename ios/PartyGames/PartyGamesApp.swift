@@ -10,7 +10,7 @@ struct PartyGamesApp: App {
             Group {
                 switch server.status {
                 case .starting: ProgressView("Starting the games…")
-                case .running: HostScreen(url: GameServer.address.appending(path: "host")).ignoresSafeArea()
+                case .running: HostScreen(url: GameServer.mainScreen).ignoresSafeArea()
                 case .stopped: Text("The games have stopped. Close the app and open it again.").font(.title2)
                 }
             }

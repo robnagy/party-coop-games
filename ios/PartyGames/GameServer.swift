@@ -7,6 +7,8 @@ final class GameServer: ObservableObject {
 
     // The server treats requests from 127.0.0.1 as the main screen.
     static let address = URL(string: "http://127.0.0.1:3000")!
+    // The page shows its screensaver only when it is opened with #ipad.
+    static let mainScreen = URL(string: "http://127.0.0.1:3000/host#ipad")!
 
     @Published private(set) var status = Status.starting
     private var started = false

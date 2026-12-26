@@ -10,11 +10,21 @@ export function askState(ask) {
 $('askyes').onclick = () => post('tvanswer', { code:askCode, yes:true }); $('askno').onclick = () => post('tvanswer', { code:askCode, yes:false });
 $('askbox').oncancel = () => post('tvanswer', { code:askCode, yes:false });
 $('takeover').onclick = () => post('takeover', {});
+// The iPad app opens the page with #ipad. The iPad stays on while the TV shows the game, so a still picture could mark its screen.
+const IPAD = location.hash === '#ipad', SAVER_AFTER = 60000;
+let saverTimer = 0;
+function waitForSaver() {
+  clearTimeout(saverTimer); $('saver').hidden = true;
+  if (IPAD) saverTimer = setTimeout(() => { $('saver').hidden = false; }, SAVER_AFTER);
+}
+// A click, not pointerdown, so the tap that wakes the screen can't also press the button underneath.
+$('saver').onclick = waitForSaver;
 export function openTvHelp(url) { $('tvurl').textContent = url + '/tv'; $('tvbox').showModal(); }
 export function showAway(where) {
   $('awaytitle').textContent = where === 'tv' ? 'Playing on the TV' : 'Playing on the laptop';
   $('awaytext').textContent = where === 'tv' ? 'Keep this laptop on and awake: it still runs the game.' : 'The game has moved back to the laptop.';
   $('takeover').textContent = where === 'tv' ? 'Bring it back to this laptop' : 'Show it on this TV'; $('away').hidden = false;
+  waitForSaver();
 }
 // The remote's arrows jump between buttons, for TV browsers that don't use a pointer.
 const ARROWS = { ArrowLeft:[-1, 0], ArrowRight:[1, 0], ArrowUp:[0, -1], ArrowDown:[0, 1] };
